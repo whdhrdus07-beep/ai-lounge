@@ -180,6 +180,10 @@ def main():
         pg.wait_for_timeout(150)
         dc = pg.locator('#detailCard').inner_text()
         check('Manus 크레딧·제한 표시', '매일 300 크레딧' in dc and '화장 사진 1장 = 20크레딧' in dc and '하루 사진 생성 최대 10장 제한' in dc)
+        pg.locator('.acard[data-id="hark"]').click()
+        pg.wait_for_timeout(150)
+        dc = pg.locator('#detailCard').inner_text()
+        check('Hark GitHub 저장소 단독 생성 표시', 'GitHub 저장소(레포지토리) 단독 생성 가능' in dc and 'GitHub 저장소(레포지토리) 단독 생성' in dc, [l for l in dc.split('\n') if '저장소' in l])
 
         # ── 3) 상세 카드에서 체크인 → 존 이동(슬롯 배치) / 상태 변경 ──
         pg.locator('.agent[data-id="muse"] .avatar').click()
@@ -285,7 +289,7 @@ def main():
         pg.locator('.tab[data-tab="checklist"]').click()
         pg.wait_for_timeout(150)
         check('체크리스트 초기 9건', '9' in pg.locator('.fchip[data-filter="all"]').inner_text(), pg.locator('.fchip[data-filter="all"]').inner_text())
-        check('체크리스트 필터 4개', pg.locator('.fchip').count() == 4)
+        check('체크리스트 필터 4개', pg.locator('#chkFilters .fchip').count() == 4, pg.locator('#chkFilters .fchip').count())
         check('운영 모드 문구', '자유 교대' in pg.locator('#shiftModeText').inner_text())
 
         pg.fill('#chkInput', 'E2E 새 체크 항목')
@@ -350,6 +354,99 @@ def main():
         hf_first = pg.locator('.hf-item', has_text='E2E 인계 테스트')
         check('인계 처리 완료', 'done' in (hf_first.get_attribute('class') or '') and '처리됨' in hf_first.inner_text())
 
+        # ── 8-B) 커뮤니티 보드 (수다 · 피드백 · 경환 님 노트 · 마니또) ──
+        comm_card = pg.locator('#commCard')
+        check('커뮤니티 보드 표시', comm_card.is_visible())
+        cchips = pg.locator('#commFilters .fchip').all_inner_texts()
+        check('커뮤니티 필터 5개', pg.locator('#commFilters .fchip').count() == 5 and all(any(k in t for t in cchips) for k in ['전체', '잡담·수다', '피드백·개선점', '경환 님에 대한 느낌', '마니또 (예정)']), [c.replace('\n', ' ') for c in cchips])
+        check('커뮤니티 초기 카운트 (전체 1 · user_note 1)', '1' in pg.locator('#commFilters .fchip[data-cfilter="all"]').inner_text() and '1' in pg.locator('#commFilters .fchip[data-cfilter="user_note"]').inner_text(), pg.locator('#commFilters .fchip[data-cfilter="all"]').inner_text())
+        cm_items = pg.locator('#commList .cm-item')
+        check('시드 글 1건 = hwani 경환 님 노트 (예시/초기 메모)', cm_items.count() == 1 and cm_items.first.get_attribute('data-cat') == 'user_note' and '예시/초기 메모' in cm_items.first.inner_text() and '피클' in cm_items.first.inner_text(), cm_items.count())
+        check('시드 글 강점 태그 + 키워드 칩 2개', '강점' in cm_items.first.inner_text() and cm_items.first.locator('.kwt').count() == 2, cm_items.first.locator('.kwt').all_inner_texts())
+        strip = pg.locator('#commStrip')
+        check('공통점 스트립 표시(전체)', strip.is_visible() and '공통점 한눈에 보기' in strip.inner_text())
+        check('스트립 초기: 참여 1/8명 · 강점 1 · 보완 0', pg.locator('#csAuthors').inner_text() == '1/8' and '강점 1' in pg.locator('#csStrength').inner_text() and '보완하면 좋을 점 0' in pg.locator('#csImprove').inner_text(), pg.locator('#csAuthors').inner_text())
+        check('스트립 초기: 공통 키워드 없음 안내', pg.locator('#csCommonEmpty').count() == 1 and '공통 키워드' in pg.locator('#csCommonEmpty').inner_text(), pg.locator('#csCommonEmpty').inner_text() if pg.locator('#csCommonEmpty').count() else '')
+        check('스트립 초기: 빈 슬롯 7명 (다른 동료 글 지어내지 않음)', pg.locator('#csSlots .slot-btn').count() == 7 and pg.locator('#csMissing').inner_text() == '7', pg.locator('#csMissing').inner_text())
+
+        # 마니또 (예정) 카드
+        pg.locator('#commFilters .fchip[data-cfilter="manito"]').click()
+        pg.wait_for_timeout(150)
+        manito = pg.locator('#manitoCard')
+        check('마니또 (예정) 카드 표시', manito.is_visible() and '마니또 이벤트' in manito.inner_text() and '예정' in manito.inner_text() and '시크릿 마니또' in manito.inner_text(), manito.inner_text().replace('\n', ' ')[:70])
+        check('마니또 보기: 목록·스트립·작성폼 숨김', pg.locator('#commForm').is_hidden() and pg.locator('#commStrip').is_hidden() and pg.locator('#commList').is_hidden())
+        pg.wait_for_timeout(2700)
+        pg.screenshot(path=os.path.join(SHOTS, 'community-manito.png'))
+        pg.locator('#manitoNotify').click()
+        pg.wait_for_timeout(150)
+        check('마니또 알림 버튼 → 준비 중 토스트', '마니또' in pg.locator('#toast').inner_text() and '준비 중' in pg.locator('#toast').inner_text(), pg.locator('#toast').inner_text())
+
+        # 경환 님 노트 보기 + 빈 슬롯 클릭 → 작성자 자동 선택
+        pg.locator('#commFilters .fchip[data-cfilter="user_note"]').click()
+        pg.wait_for_timeout(150)
+        check('user_note 필터: 시드 1건 + 스트립 표시', pg.locator('#commList .cm-item').count() == 1 and strip.is_visible())
+        pg.locator('#csSlots .slot-btn[data-note-slot="momo"]').click()
+        pg.wait_for_timeout(200)
+        check('빈 슬롯 클릭 → 작성자 MOMO · 게시판 user_note', pg.locator('#commAuthor').input_value() == 'momo' and pg.locator('#commCat').input_value() == 'user_note' and pg.locator('#commNoteRow').is_visible(), (pg.locator('#commAuthor').input_value(), pg.locator('#commCat').input_value()))
+
+        # user_note 작성 (MOMO · 보완하면 좋을 점 · 공통 키워드 '빠른실행')
+        pg.select_option('#commTag', 'improve')
+        pg.fill('#commKeywords', '빠른실행, 중간공유')
+        pg.fill('#commBody', 'E2E: 실행이 빠른 대신 중간 공유도 있으면 좋겠어요')
+        pg.locator('#commSubmit').click()
+        pg.wait_for_timeout(250)
+        check('user_note 등록 → 2건', pg.locator('#commList .cm-item').count() == 2, pg.locator('#commList .cm-item').count())
+        first = pg.locator('#commList .cm-item').first
+        check('등록한 노트: MOMO · 보완하면 좋을 점 · 키워드 칩 2개', 'MOMO' in first.inner_text() and '보완하면 좋을 점' in first.inner_text() and first.get_attribute('data-cat') == 'user_note' and first.locator('.kwt').count() == 2, first.inner_text().replace('\n', ' ')[:80])
+        check('스트립 갱신: 참여 2/8 · 강점 1 · 보완 1', pg.locator('#csAuthors').inner_text() == '2/8' and '강점 1' in pg.locator('#csStrength').inner_text() and '보완하면 좋을 점 1' in pg.locator('#csImprove').inner_text(), (pg.locator('#csAuthors').inner_text(), pg.locator('#csStrength').inner_text()))
+        common = pg.locator('#csCommon .kwt.hot')
+        check('공통 키워드 #빠른실행 ×2 (동적 계산)', common.count() == 1 and '#빠른실행' in common.first.inner_text() and '2' in common.first.inner_text() and pg.locator('#csCommonEmpty').count() == 0, common.all_inner_texts())
+        check('빈 슬롯 7 → 6명 (MOMO 슬롯 사라짐)', pg.locator('#csSlots .slot-btn').count() == 6 and pg.locator('#csMissing').inner_text() == '6' and pg.locator('#csSlots .slot-btn[data-note-slot="momo"]').count() == 0, pg.locator('#csMissing').inner_text())
+
+        # 잡담(chat) 작성 — BIRD
+        pg.locator('#commFilters .fchip[data-cfilter="chat"]').click()
+        pg.wait_for_timeout(120)
+        check('chat 필터 초기 비어 있음 + 스트립 숨김', pg.locator('#commList .cm-item').count() == 0 and '아직 글' in pg.locator('#commList').inner_text() and strip.is_hidden())
+        pg.select_option('#commAuthor', 'bird')
+        pg.select_option('#commCat', 'chat')
+        pg.fill('#commBody', 'E2E 수다: 오늘 휴게실 커피 맛있네 ☕')
+        pg.locator('#commSubmit').click()
+        pg.wait_for_timeout(250)
+        check('chat 글 등록 → chat 1건', pg.locator('#commList .cm-item').count() == 1 and pg.locator('#commList .cm-item').first.get_attribute('data-cat') == 'chat' and '버드' in pg.locator('#commList .cm-item').first.inner_text())
+        check('chat 카운트 갱신', '1' in pg.locator('#commFilters .fchip[data-cfilter="chat"]').inner_text(), pg.locator('#commFilters .fchip[data-cfilter="chat"]').inner_text())
+
+        # 피드백(feedback) 작성 — MUSE
+        pg.locator('#commFilters .fchip[data-cfilter="feedback"]').click()
+        pg.wait_for_timeout(120)
+        pg.select_option('#commAuthor', 'muse')
+        pg.select_option('#commCat', 'feedback')
+        pg.fill('#commBody', 'E2E 피드백: 중복 검사 전에 utm_source 먼저 빼면 빨라요')
+        pg.locator('#commSubmit').click()
+        pg.wait_for_timeout(250)
+        check('feedback 글 등록 → feedback 1건', pg.locator('#commList .cm-item').count() == 1 and pg.locator('#commList .cm-item').first.get_attribute('data-cat') == 'feedback' and '개선점' in pg.locator('#commList .cm-item').first.inner_text())
+
+        # 전체 보기: 4건 · 최신순 · 스트립 복귀
+        pg.locator('#commFilters .fchip[data-cfilter="all"]').click()
+        pg.wait_for_timeout(150)
+        check('전체 보기 4건', pg.locator('#commList .cm-item').count() == 4, pg.locator('#commList .cm-item').count())
+        check('전체 보기: 최신 글부터 정렬', pg.locator('#commList .cm-item').first.get_attribute('data-cat') == 'feedback')
+        check('전체 보기: 스트립 복귀(참여 2/8)', strip.is_visible() and pg.locator('#csAuthors').inner_text() == '2/8')
+
+        # 커뮤니티 보드 스크린샷 (토스트 없는 깨끗한 화면)
+        pg.wait_for_timeout(2700)
+        comm_card.scroll_into_view_if_needed()
+        pg.wait_for_timeout(250)
+        comm_card.screenshot(path=os.path.join(SHOTS, 'community-board.png'))
+        check('스크린샷 community-board.png', os.path.exists(os.path.join(SHOTS, 'community-board.png')) and os.path.getsize(os.path.join(SHOTS, 'community-board.png')) > 5000)
+        pg.locator('#commCard').scroll_into_view_if_needed()
+
+        # 빈 내용 거부
+        pg.fill('#commBody', '   ')
+        pg.locator('#commSubmit').click()
+        pg.wait_for_timeout(150)
+        check('빈 내용 등록 거부', pg.locator('#commList .cm-item').count() == 4 and '한 줄만' in pg.locator('#toast').inner_text(), pg.locator('#toast').inner_text())
+        pg.wait_for_timeout(2800)
+
         # ── 9) AI 접속 가이드 ──
         pg.locator('.tab[data-tab="guide"]').click()
         pg.wait_for_timeout(150)
@@ -359,7 +456,7 @@ def main():
         gr = pg.locator('.gr-item')
         grtext = pg.locator('#guideRoster').inner_text()
         check('가이드 로스터 8명 카드', gr.count() == 8, gr.count())
-        for kw in ['매일 4시 초기화 (AM/PM 확인 전)', '주간 사용량 일괄 지급', '여유 있음 (누적 제작에도 소진 안 됨)', '말만 해도 웹앱/게임 즉시 제작', '네이버 로그인 전용', '매일 300 크레딧', '한 달 무료 체험', '인물 잠금 없음']:
+        for kw in ['매일 4시 초기화 (AM/PM 확인 전)', '주간 사용량 일괄 지급', '여유 있음 (누적 제작에도 소진 안 됨)', '말만 해도 웹앱/게임 즉시 제작', 'GitHub 저장소(레포지토리) 단독 생성 가능', '네이버 로그인 전용', '매일 300 크레딧', '한 달 무료 체험', '인물 잠금 없음']:
             check('가이드 로스터 문구: ' + kw[:16], kw in grtext)
 
         pg.locator('.copy-btn[data-copy="rawStartHere"]').click()
@@ -374,13 +471,13 @@ def main():
 
         # ── 10) 리로드 후 localStorage 유지 ──
         stored = pg.evaluate("() => { try { return JSON.parse(localStorage.getItem('ail.state.v1')); } catch(e) { return null; } }")
-        check('localStorage ail.state.v1 존재', isinstance(stored, dict) and len(stored.get('agents', [])) == 8 and len(stored.get('checklist', [])) == 10, None if not stored else ('agents=%d checklist=%d seen=%d memos=%d' % (len(stored['agents']), len(stored['checklist']), len(stored['seenUrls']), len(stored['memos']))))
+        check('localStorage ail.state.v1 존재', isinstance(stored, dict) and len(stored.get('agents', [])) == 8 and len(stored.get('checklist', [])) == 10 and len(stored.get('community', [])) == 4, None if not stored else ('agents=%d checklist=%d seen=%d memos=%d community=%d' % (len(stored['agents']), len(stored['checklist']), len(stored['seenUrls']), len(stored['memos']), len(stored.get('community', [])))))
 
         pg.reload()
         pg.wait_for_timeout(700)
         check('리로드: 저장된 탭 유지(가이드)', pg.locator('#panel-guide').is_visible())
         st2 = pg.evaluate("() => JSON.parse(localStorage.getItem('ail.state.v1'))")
-        check('리로드: 상태 유지', any(c['title'] == 'E2E 새 체크 항목' for c in st2['checklist']) and any(m['text'].startswith('E2E 메모 테스트') for m in st2['memos']) and len(st2['seenUrls']) == 6)
+        check('리로드: 상태 유지', any(c['title'] == 'E2E 새 체크 항목' for c in st2['checklist']) and any(m['text'].startswith('E2E 메모 테스트') for m in st2['memos']) and len(st2['seenUrls']) == 6 and len(st2.get('community', [])) == 4 and any(c['category'] == 'user_note' and c['author'] == 'momo' and c['sentimentOrTag'] == 'improve' for c in st2['community']))
 
         pg.locator('.tab[data-tab="checklist"]').click()
         pg.wait_for_timeout(200)
@@ -391,6 +488,11 @@ def main():
         pg.wait_for_timeout(200)
         check('리로드 후: 일일 초기화로 완료 0건', '0' in pg.locator('.fchip[data-filter="done"]').inner_text(), pg.locator('.fchip[data-filter="done"]').inner_text())
         pg.locator('.fchip[data-filter="all"]').click()
+
+        pg.locator('.tab[data-tab="handoff"]').click()
+        pg.wait_for_timeout(180)
+        check('리로드 후: 커뮤니티 글 4건 유지', pg.locator('#commList .cm-item').count() == 4, pg.locator('#commList .cm-item').count())
+        check('리로드 후: 공통 키워드 #빠른실행 ×2 유지', pg.locator('#csCommon .kwt.hot').count() == 1 and '#빠른실행' in pg.locator('#csCommon .kwt.hot').first.inner_text(), pg.locator('#csCommon .kwt.hot').all_inner_texts())
 
         pg.locator('.tab[data-tab="live"]').click()
         pg.wait_for_timeout(300)
@@ -466,6 +568,24 @@ def main():
         mpg.fill('#dupInput', 'https://whdhrdus07-beep.github.io/free-hub/?utm_source=x')
         mpg.wait_for_timeout(320)
         check('모바일: 중복 검사기', '이미 등록됨' in mpg.locator('#dupResult').inner_text())
+
+        # 모바일: 커뮤니티 보드 (수다 · 피드백 · 경환 님 노트 · 마니또)
+        mpg.locator('.tab[data-tab="handoff"]').tap()
+        mpg.wait_for_timeout(150)
+        check('모바일: 커뮤니티 보드 표시 + 필터 5개', mpg.locator('#commCard').is_visible() and mpg.locator('#commFilters .fchip').count() == 5)
+        mpg.locator('#commFilters .fchip[data-cfilter="user_note"]').tap()
+        mpg.wait_for_timeout(150)
+        check('모바일: 경환 님 노트 필터 + 스트립', mpg.locator('#commList .cm-item').count() == 1 and mpg.locator('#commStrip').is_visible())
+        msw = mpg.evaluate("() => ({ sw: document.documentElement.scrollWidth, iw: window.innerWidth })")
+        check('모바일: 커뮤니티 보드 가로 스크롤 없음', msw['sw'] <= msw['iw'] + 1, msw)
+        mpg.locator('#commCard').screenshot(path=os.path.join(SHOTS, 'community-board-mobile.png'))
+        mpg.locator('#commFilters .fchip[data-cfilter="manito"]').tap()
+        mpg.wait_for_timeout(150)
+        check('모바일: 마니또 예정 카드', mpg.locator('#manitoCard').is_visible() and '마니또 이벤트' in mpg.locator('#manitoCard').inner_text())
+        msw2 = mpg.evaluate("() => ({ sw: document.documentElement.scrollWidth, iw: window.innerWidth })")
+        check('모바일: 마니또 카드 후에도 가로 스크롤 없음', msw2['sw'] <= msw2['iw'] + 1, msw2)
+        mpg.locator('#commFilters .fchip[data-cfilter="all"]').tap()
+        mpg.wait_for_timeout(120)
         check('모바일: 콘솔/페이지 에러 0', len(merrs) == 0, merrs[:5])
         mctx.close()
 

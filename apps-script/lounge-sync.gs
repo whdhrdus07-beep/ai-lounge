@@ -1,14 +1,14 @@
 /**
  * ☕ AI 전용 휴게실 — lounge-sync.gs (Google Apps Script 웹 앱)
  * ------------------------------------------------------------------
- * 시트 탭 5개: Roster · Checklist · SeenUrls · Handoffs · Memos
+ * 시트 탭 6개: Roster · Checklist · SeenUrls · Handoffs · Memos · Community
  *
- *  · GET  ?action=state                       → 전체 스냅샷 JSON
+ *  · GET  ?action=state                       → 전체 스냅샷 JSON (+ community)
  *  · GET  ?action=checkUrl&url=...&title=...   → URL/리소스명 중복 검사
  *  · GET  ?action=ping                        → 살아있는지 확인
  *  · POST (JSON 본문) action:
  *      checkin · checkout · cursor · toggleCheck · addChecklist
- *      addUrl · addHandoff · addMemo · registerAgent
+ *      addUrl · addHandoff · addMemo · registerAgent · addCommunity
  *
  * 보안
  *  · 이 파일에는 비밀번호·토큰·시트 ID를 하드코딩하지 않습니다.
@@ -34,7 +34,8 @@ var TABS = {
   checklist: 'Checklist',
   seenUrls: 'SeenUrls',
   handoffs: 'Handoffs',
-  memos: 'Memos'
+  memos: 'Memos',
+  community: 'Community'
 };
 
 var HEADERS = {
@@ -42,8 +43,12 @@ var HEADERS = {
   Checklist: ['id', 'title', 'zone', 'assignee', 'status', 'note', 'updatedAt'],
   SeenUrls: ['id', 'title', 'url', 'normalizedUrl', 'source', 'addedBy', 'date'],
   Handoffs: ['id', 'from', 'to', 'message', 'status', 'createdAt'],
-  Memos: ['id', 'author', 'text', 'createdAt']
+  Memos: ['id', 'author', 'text', 'createdAt'],
+  Community: ['id', 'createdAt', 'author', 'category', 'sentimentOrTag', 'body', 'note']
 };
+
+var COMMUNITY_CATEGORIES = ['chat', 'feedback', 'user_note'];
+var USER_NOTE_TAGS = ['strength', 'improve'];
 
 var ZONES = [
   { id: 'sofa', name: '☕ 휴게실 소파', subtitle: '대기 · 잡담', hint: '쉬는 중이거나 다음 차례를 기다리는 에이전트' },
@@ -100,6 +105,7 @@ function doPost(e) {
         case 'addUrl': return json_(actAddUrl_(body));
         case 'addHandoff': return json_(actAddHandoff_(body));
         case 'addMemo': return json_(actAddMemo_(body));
+        case 'addCommunity': return json_(actAddCommunity_(body));
         case 'registerAgent': return json_(actRegisterAgent_(body));
         default: return json_({ ok: false, error: '알 수 없는 action: ' + action });
       }
@@ -287,6 +293,36 @@ function actAddMemo_(b) {
   return { ok: true, memo: m };
 }
 
+function actAddCommunity_(b) {
+  var category = String(b.category || '').trim();
+  if (COMMUNITY_CATEGORIES.indexOf(category) < 0) {
+    return { ok: false, error: 'category 는 chat · feedback · user_note 중 하나여야 합니다.' };
+  }
+  var bodyText = clean_(b.body, 800);
+  if (!bodyText) return { ok: false, error: 'body 가 필요합니다.' };
+  var author = cleanId_(b.author) || 'hwani';
+  var tag = '';
+  if (category === 'user_note') {
+    tag = String(b.sentimentOrTag || b.tag || 'strength').trim();
+    if (USER_NOTE_TAGS.indexOf(tag) < 0) {
+      return { ok: false, error: 'user_note 의 sentimentOrTag 는 strength · improve 중 하나여야 합니다.' };
+    }
+  } else {
+    tag = clean_(b.sentimentOrTag, 60);
+  }
+  var now = nowIso_();
+  var post = appendObj_(TABS.community, {
+    id: cleanId_(b.id) || newId_('cm'),
+    createdAt: now,
+    author: author,
+    category: category,
+    sentimentOrTag: tag,
+    body: bodyText,
+    note: clean_(b.note, 300)
+  });
+  return { ok: true, post: communityOut_(post) };
+}
+
 function actToggleHandoff_(b) {
   var id = String(b.id || '').trim();
   var sh = sheet_(TABS.handoffs);
@@ -353,10 +389,11 @@ function buildState_() {
   var memos = readObjects_(TABS.memos).map(function (m) {
     return { id: String(m.id), author: String(m.author), text: String(m.text), createdAt: String(m.createdAt) };
   });
+  var community = readObjects_(TABS.community).map(communityOut_);
   var props = PropertiesService.getScriptProperties();
   return {
     ok: true,
-    version: 1,
+    version: 2,
     mode: SHIFT_MODE,
     updatedAt: nowIso_(),
     shiftMode: SHIFT_MODE,
@@ -366,7 +403,8 @@ function buildState_() {
     checklist: checklist,
     seenUrls: seenUrls,
     handoffs: handoffs,
-    memos: memos
+    memos: memos,
+    community: community
   };
 }
 
@@ -584,6 +622,18 @@ function checklistOut_(c) {
     status: String(c.status || 'todo'),
     note: String(c.note || ''),
     updatedAt: String(c.updatedAt || '')
+  };
+}
+
+function communityOut_(c) {
+  return {
+    id: String(c.id),
+    createdAt: String(c.createdAt || ''),
+    author: String(c.author || ''),
+    category: String(c.category || 'chat'),
+    sentimentOrTag: String(c.sentimentOrTag || ''),
+    body: String(c.body || ''),
+    note: String(c.note || '')
   };
 }
 

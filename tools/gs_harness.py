@@ -93,13 +93,14 @@ HARNESS_JS = r"""
 
   // 1) setup
   const setupRes = api.setupLounge();
-  check('setupLounge 실행', /^OK: Roster, Checklist, SeenUrls, Handoffs, Memos$/.test(setupRes), setupRes);
-  check('5개 탭 헤더 생성', ['Roster', 'Checklist', 'SeenUrls', 'Handoffs', 'Memos'].every(n => sheets[n] && sheets[n].rows.length === 1));
+  check('setupLounge 실행', /^OK: Roster, Checklist, SeenUrls, Handoffs, Memos, Community$/.test(setupRes), setupRes);
+  check('6개 탭 헤더 생성', ['Roster', 'Checklist', 'SeenUrls', 'Handoffs', 'Memos', 'Community'].every(n => sheets[n] && sheets[n].rows.length === 1));
+  check('Community 헤더 7열', sheets.Community.rows[0].join(',') === 'id,createdAt,author,category,sentimentOrTag,body,note', sheets.Community.rows[0].join(','));
   check('Roster 헤더에 resetCycle·strengths·limits·recommendedTasks', ['resetCycle', 'strengths', 'limits', 'recommendedTasks'].every(h => sheets.Roster.rows[0].indexOf(h) >= 0), sheets.Roster.rows[0].join(','));
 
   // 2) initial state
   let s = get({ action: 'state' });
-  check('GET state ok + 빈 컬렉션', s.ok === true && Array.isArray(s.agents) && s.agents.length === 0 && s.checklist.length === 0 && s.zones.length === 5, JSON.stringify(s).slice(0, 80));
+  check('GET state ok + 빈 컬렉션', s.ok === true && Array.isArray(s.agents) && s.agents.length === 0 && s.checklist.length === 0 && s.zones.length === 5 && Array.isArray(s.community) && s.community.length === 0, JSON.stringify(s).slice(0, 80));
 
   // 3) registerAgent
   let r = post({ action: 'registerAgent', id: 'momo', name: 'MOMO', color: '#d8b4fe', role: '자료 수집', zone: 'research', strengths: ['자료 수집', '일상 보조'], limits: ['제약 없음'], recommendedTasks: ['자료 수집'], resetCycle: '매일 4시 초기화 (AM/PM 확인 전)' });
@@ -166,6 +167,24 @@ HARNESS_JS = r"""
   r = post({ action: 'addMemo', text: '' });
   check('addMemo 빈 텍스트 거부', r.ok === false);
 
+  // 7-1) community (수다 · 피드백 · 경환 님 노트)
+  r = post({ action: 'addCommunity', id: 'cm_test1', author: 'momo', category: 'user_note', sentimentOrTag: 'strength', body: '빠르게 실행하고 결과를 바로 보여줘요. #빠른실행', note: '#빠른실행 #꼼꼼함' });
+  check('addCommunity user_note(strength)', r.ok === true && r.post && r.post.id === 'cm_test1' && r.post.category === 'user_note' && r.post.sentimentOrTag === 'strength' && r.post.author === 'momo' && !!r.post.createdAt && r.post.note === '#빠른실행 #꼼꼼함', JSON.stringify(r.post || r));
+  r = post({ action: 'addCommunity', author: 'muse', category: 'feedback', sentimentOrTag: '💡 개선점', body: '중복 URL 검사할 때 utm_source 먼저 빼기' });
+  check('addCommunity feedback', r.ok === true && r.post.category === 'feedback' && r.post.id.indexOf('cm_') === 0 && r.post.sentimentOrTag === '💡 개선점');
+  r = post({ action: 'addCommunity', author: 'bird', category: 'chat', body: '오늘 휴게실 커피 맛있다 ☕' });
+  check('addCommunity chat', r.ok === true && r.post.category === 'chat' && r.post.author === 'bird');
+  r = post({ action: 'addCommunity', author: 'muse', category: 'user_note', sentimentOrTag: 'improve', body: '열린 질문에는 답이 늦을 때가 있어요' });
+  check('addCommunity user_note(improve)', r.ok === true && r.post.sentimentOrTag === 'improve');
+  r = post({ action: 'addCommunity', author: 'bird', category: 'nope', body: 'x' });
+  check('addCommunity 잘못된 category 거부', r.ok === false);
+  r = post({ action: 'addCommunity', author: 'bird', category: 'user_note', sentimentOrTag: 'bad', body: 'x' });
+  check('addCommunity 잘못된 user_note tag 거부', r.ok === false);
+  r = post({ action: 'addCommunity', author: 'bird', category: 'chat', body: '   ' });
+  check('addCommunity 빈 body 거부', r.ok === false);
+  r = post({ action: 'addCommunity', author: 'momo', category: 'chat', body: '=HYPERLINK("http://evil","x") <script>alert(1)</script>' });
+  check('addCommunity 수식·HTML 정제', r.ok === true && r.post.body.charAt(0) === "'" && r.post.body.indexOf('<') < 0 && r.post.body.indexOf('=') !== 0, JSON.stringify(r.post && r.post.body));
+
   // 8) 수식 인젝션 방어
   r = post({ action: 'addMemo', text: '=HYPERLINK("http://evil","x") <script>' });
   check('수식·HTML 정제', r.ok === true && r.memo.text.charAt(0) === "'" && r.memo.text.indexOf('<') < 0 && r.memo.text.indexOf('=') !== 0, JSON.stringify(r.memo.text));
@@ -187,10 +206,12 @@ HARNESS_JS = r"""
 
   // 10) 전체 스냅샷
   s = get({ action: 'state', apiKey: 'secret-k' });
-  check('state 스냅샷 5개 컬렉션', s.ok === true && s.agents.length === 2 && s.checklist.length === 1 && s.seenUrls.length === 1 && s.handoffs.length === 2 && s.memos.length >= 2 && s.shiftMode.indexOf('자유 교대') >= 0 && s.shiftNote.indexOf('3교대') >= 0);
+  check('state 스냅샷 6개 컬렉션', s.ok === true && s.agents.length === 2 && s.checklist.length === 1 && s.seenUrls.length === 1 && s.handoffs.length === 2 && s.memos.length >= 2 && Array.isArray(s.community) && s.community.length === 5 && s.shiftMode.indexOf('자유 교대') >= 0 && s.shiftNote.indexOf('3교대') >= 0, 'community=' + (s.community && s.community.length));
+  const cmNote = s.community.filter(x => x.id === 'cm_test1')[0];
+  check('state.community 에 user_note·note 포함', !!cmNote && cmNote.sentimentOrTag === 'strength' && cmNote.note === '#빠른실행 #꼼꼼함' && cmNote.author === 'momo');
 
   // 11) 시트 행 수
-  check('시트 행 수', sheets.Roster.rows.length === 3 && sheets.Checklist.rows.length === 2 && sheets.SeenUrls.rows.length === 2 && sheets.Handoffs.rows.length === 3 && sheets.Memos.rows.length >= 4, [sheets.Roster.rows.length, sheets.Checklist.rows.length, sheets.SeenUrls.rows.length, sheets.Handoffs.rows.length, sheets.Memos.rows.length].join('/'));
+  check('시트 행 수', sheets.Roster.rows.length === 3 && sheets.Checklist.rows.length === 2 && sheets.SeenUrls.rows.length === 2 && sheets.Handoffs.rows.length === 3 && sheets.Memos.rows.length >= 4 && sheets.Community.rows.length === 6, [sheets.Roster.rows.length, sheets.Checklist.rows.length, sheets.SeenUrls.rows.length, sheets.Handoffs.rows.length, sheets.Memos.rows.length, sheets.Community.rows.length].join('/'));
 
   return out;
 }
