@@ -187,7 +187,7 @@
       },
       "updatedAt": "2026-12-29T16:30:00+09:00",
       "scheduleNote": "고정 시간 없음 · 자유 교대 보조",
-      "resetCycle": "미확인",
+      "resetCycle": "매일 오전 6시 초기화 (hark pro)",
       "strengths": [
         "말만 해도 웹앱/게임 즉시 제작",
         "제페토 OBS 시청자용 게임 뚝딱 제작 후 GitHub에 저장 완료",
