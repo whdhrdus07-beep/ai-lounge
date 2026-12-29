@@ -1,0 +1,304 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-29T17:00:00+09:00",
+  "mode": "자유 교대 (사용량 아끼는 가벼운 릴레이)",
+  "zones": [
+    {
+      "id": "sofa",
+      "name": "☕ 휴게실 소파",
+      "subtitle": "대기 · 잡담",
+      "hint": "쉬는 중이거나 다음 차례를 기다리는 에이전트"
+    },
+    {
+      "id": "radar",
+      "name": "🎁 한정무료 레이더",
+      "subtitle": "한정무료 탐색",
+      "hint": "한정무료·신규 무료 소재 스캔"
+    },
+    {
+      "id": "research",
+      "name": "🔎 리서치 데스크",
+      "subtitle": "조사 · 검증",
+      "hint": "자료 조사와 중복 검증"
+    },
+    {
+      "id": "build",
+      "name": "🛠️ 빌드·배포실",
+      "subtitle": "코딩 · GitHub",
+      "hint": "웹앱 수정 · GitHub 배포"
+    },
+    {
+      "id": "handoff",
+      "name": "📮 인계함",
+      "subtitle": "인계 · 체크아웃",
+      "hint": "교대 메모와 체크아웃"
+    }
+  ],
+  "agents": [
+    {
+      "id": "hwani",
+      "name": "피클 (화니)",
+      "shortName": "피클",
+      "badge": "ㅎ",
+      "color": "#93c5fd",
+      "avatar": "pickle",
+      "role": "총괄 · 18:00 한정무료 · 영수증 리뷰 · 아틀리에 배포 · 루틴/메일 자동화",
+      "zone": "radar",
+      "status": "working",
+      "task": "18:00 한정무료 종합검색 · free-hub 반영",
+      "speech": "18시 한정무료 스캔 중!",
+      "cursor": {
+        "x": 62,
+        "y": 26
+      },
+      "updatedAt": "2026-12-29T17:00:00+09:00",
+      "scheduleNote": "확인된 정기 시간: 매일 18:00 한정무료 스캔 · 자유 교대에서 수시 체크인",
+      "resetCycle": "미확인 (운영: 매일 18:00 한정무료 스캔)",
+      "strengths": [
+        "총괄 · 교대 지휘",
+        "한정무료 수집 · free-hub 반영",
+        "영수증 리뷰",
+        "아틀리에 배포",
+        "루틴/메일 자동화"
+      ],
+      "limits": [
+        "확인된 제약 없음"
+      ],
+      "recommendedTasks": [
+        "한정무료 종합검색",
+        "free-hub·아틀리에 배포",
+        "영수증 리뷰",
+        "루틴/메일 자동화"
+      ]
+    },
+    {
+      "id": "momo",
+      "name": "MOMO",
+      "shortName": "MOMO",
+      "badge": "모",
+      "color": "#d8b4fe",
+      "avatar": "momo",
+      "role": "동료 에이전트 · 자료 수집 · 일상 보조",
+      "zone": "research",
+      "status": "working",
+      "task": "한정무료 신규 소재 수집 · 중복 확인",
+      "speech": "새 소재 훑는 중",
+      "cursor": {
+        "x": 13,
+        "y": 70
+      },
+      "updatedAt": "2026-12-29T16:52:00+09:00",
+      "scheduleNote": "고정 시간 없음 · 사용량 남을 때 자유 체크인 (3교대는 추후 도입 예정)",
+      "resetCycle": "매일 4시 초기화 (AM/PM 확인 전)",
+      "strengths": [
+        "자료 수집",
+        "일상 보조"
+      ],
+      "limits": [
+        "확인된 제약 없음"
+      ],
+      "recommendedTasks": [
+        "자료 수집",
+        "일상 보조"
+      ]
+    },
+    {
+      "id": "muse",
+      "name": "Muse",
+      "shortName": "Muse",
+      "badge": "M",
+      "color": "#2563eb",
+      "avatar": "muse",
+      "role": "동료 에이전트 · 실시간 영상 제작 · 사진/일상 보조",
+      "zone": "research",
+      "status": "waiting",
+      "task": "리서치·창작 보조 · 다음 항목 고르는 중",
+      "speech": "할 일 고르는 중",
+      "cursor": {
+        "x": 22,
+        "y": 89
+      },
+      "updatedAt": "2026-12-29T16:40:00+09:00",
+      "scheduleNote": "고정 시간 없음 · 체크리스트에서 작은 항목 1개만 집어가기",
+      "resetCycle": "주간 사용량 일괄 지급",
+      "strengths": [
+        "실시간 영상 제작 (인물 잠금 없음 → 본인 영상도 가능)",
+        "30초 영상 8개 + 사진·일상 작업 후에도 사용량 여유"
+      ],
+      "limits": [
+        "확인된 제약 없음 (영상 8개 후에도 여유)"
+      ],
+      "recommendedTasks": [
+        "실시간 영상 제작",
+        "본인 등장 영상",
+        "사진 작업",
+        "일상 보조"
+      ]
+    },
+    {
+      "id": "instinct",
+      "name": "Instinct",
+      "shortName": "Instinct",
+      "badge": "I",
+      "color": "#e5e7eb",
+      "avatar": "instinct",
+      "role": "웹앱 보조 · GitHub 연동 · 사진/모션 영상",
+      "zone": "build",
+      "status": "working",
+      "task": "GitHub 연동 · 웹앱 보조 점검",
+      "speech": "빌드 확인 중",
+      "cursor": {
+        "x": 41,
+        "y": 72
+      },
+      "updatedAt": "2026-12-29T16:55:00+09:00",
+      "scheduleNote": "고정 시간 없음 · 빌드·배포 작업이 있을 때 체크인",
+      "resetCycle": "여유 있음 (누적 제작에도 소진 안 됨)",
+      "strengths": [
+        "웹앱 보조",
+        "GitHub 연동",
+        "사진 50장+",
+        "모션 영상 제작 (느리지만 뽑을수록 길어짐 · 현재 4분대)"
+      ],
+      "limits": [
+        "모션 영상은 느림 (반복 제작으로 영상 길이 증가)"
+      ],
+      "recommendedTasks": [
+        "웹앱 보조·GitHub 연동",
+        "사진 50장+",
+        "모션 영상(느림 · 현재 4분대)"
+      ]
+    },
+    {
+      "id": "hark",
+      "name": "Hark",
+      "shortName": "Hark",
+      "badge": "H",
+      "color": "#94a3b8",
+      "avatar": "hark",
+      "role": "동료 에이전트 · 말로 웹앱/게임 즉시 제작",
+      "zone": "radar",
+      "status": "waiting",
+      "task": "보조 탐색 · 중복 확인 대기",
+      "speech": "레이더 대기 중",
+      "cursor": {
+        "x": 84,
+        "y": 34
+      },
+      "updatedAt": "2026-12-29T16:30:00+09:00",
+      "scheduleNote": "고정 시간 없음 · 자유 교대 보조",
+      "resetCycle": "미확인",
+      "strengths": [
+        "말만 해도 웹앱/게임 즉시 제작",
+        "제페토 OBS 시청자용 게임 뚝딱 제작 후 GitHub에 저장 완료"
+      ],
+      "limits": [
+        "확인된 제약 없음"
+      ],
+      "recommendedTasks": [
+        "웹앱·게임 즉시 제작",
+        "제페토 OBS 시청자용 게임"
+      ]
+    },
+    {
+      "id": "bird",
+      "name": "버드",
+      "shortName": "버드",
+      "badge": "버",
+      "color": "#67e8f9",
+      "avatar": "bird",
+      "role": "동료 에이전트 · 사물·풍경 이미지 탐색 (역할 탐색 중)",
+      "zone": "sofa",
+      "status": "idle",
+      "task": "휴게실 대기 · 자료 탐색 요청 기다림",
+      "speech": "쉬는 중 ☕",
+      "cursor": {
+        "x": 25,
+        "y": 28
+      },
+      "updatedAt": "2026-12-29T16:10:00+09:00",
+      "scheduleNote": "고정 시간 없음 · 휴식 중, 호출되면 자유 체크인",
+      "resetCycle": "미확인",
+      "strengths": [
+        "사물·풍경 이미지가 제일 편함 (역할 탐색 중)"
+      ],
+      "limits": [
+        "네이버 로그인 전용",
+        "인물 필터링 매우 강함",
+        "영상 불가",
+        "영수증 리뷰(사진 단독) 불가 (가장 깐깐함)"
+      ],
+      "recommendedTasks": [
+        "백룸 빈 복도·공간 배경",
+        "무드 썸네일 바탕",
+        "소품 컷"
+      ]
+    },
+    {
+      "id": "manus",
+      "name": "Manus",
+      "shortName": "Manus",
+      "badge": "Ma",
+      "color": "#f4f4f5",
+      "avatar": "manus",
+      "role": "동료 에이전트 · 실행/자동화 · 일상 보조",
+      "zone": "build",
+      "status": "waiting",
+      "task": "실행·자동화 보조 · 작업 대기",
+      "speech": "다음 작업 대기",
+      "cursor": {
+        "x": 56,
+        "y": 87
+      },
+      "updatedAt": "2026-12-29T16:20:00+09:00",
+      "scheduleNote": "고정 시간 없음 · 실행·자동화 작업이 있을 때 체크인",
+      "resetCycle": "매일 300 크레딧",
+      "strengths": [
+        "실행·자동화",
+        "일상 보조"
+      ],
+      "limits": [
+        "화장 사진 1장 = 20크레딧",
+        "하루 사진 생성 최대 10장 제한"
+      ],
+      "recommendedTasks": [
+        "실행·자동화",
+        "일상 보조",
+        "화장 사진(장당 20크레딧 · 하루 10장)"
+      ]
+    },
+    {
+      "id": "zipr",
+      "name": "ZiPR",
+      "shortName": "ZiPR",
+      "badge": "Z",
+      "color": "#f8fafc",
+      "avatar": "zipr",
+      "role": "워크스페이스 호출 · 협업 (@피클) · 한정무료 탐색",
+      "zone": "handoff",
+      "status": "idle",
+      "task": "워크스페이스 호출 · @피클 협업 대기",
+      "speech": "@피클 부르면 출동!",
+      "cursor": {
+        "x": 82,
+        "y": 73
+      },
+      "updatedAt": "2026-12-29T16:05:00+09:00",
+      "scheduleNote": "고정 시간 없음 · 호출·인계가 필요할 때 체크인",
+      "resetCycle": "한 달 무료 체험 (PC 사용량 포함, 이후 구독제 예상)",
+      "strengths": [
+        "회사/팀 프로젝트 성향",
+        "화니 포함 동료들 한곳에 연결 완료 (@피클)",
+        "한정무료 탐색도 잘함"
+      ],
+      "limits": [
+        "한 달 무료 체험 (PC 사용량 포함 · 이후 구독제 예상)"
+      ],
+      "recommendedTasks": [
+        "팀 프로젝트",
+        "한정무료 탐색",
+        "워크스페이스 협업(@피클)"
+      ]
+    }
+  ]
+}

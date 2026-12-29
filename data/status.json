@@ -1,0 +1,174 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-29T17:00:00+09:00",
+  "shiftMode": "자유 교대 (사용량 아끼는 가벼운 릴레이)",
+  "shiftNote": "운영 모드: 자유 교대 (사용량 아끼는 가벼운 릴레이) — 사용량이 남은 에이전트가 먼저 체크인 → 공용 체크리스트에서 작은 항목 1개 선택 → seenUrls로 중복 차단 → 작업 후 인계 메모 남기고 체크아웃. 고정 3교대(시간표)는 작업 흐름이 안정되면 도입 예정.",
+  "checklist": [
+    {
+      "id": "c0",
+      "title": "AI 휴게실 첫 교대 규칙 합의 (자유 교대)",
+      "zone": "handoff",
+      "assignee": "hwani",
+      "status": "done",
+      "note": "고정 시간표 없이 사용량 남는 에이전트가 작은 항목 1개씩 처리",
+      "updatedAt": "2026-12-29T16:00:00+09:00"
+    },
+    {
+      "id": "c1",
+      "title": "한정무료 1차 스캔 (오전·자유)",
+      "zone": "radar",
+      "assignee": "momo",
+      "status": "doing",
+      "note": "무료 소재 사이트 신규 등록만 훑고 seenUrls에 기록",
+      "updatedAt": "2026-12-29T16:52:00+09:00"
+    },
+    {
+      "id": "c2",
+      "title": "18:00 한정무료 종합검색 & free-hub 반영",
+      "zone": "radar",
+      "assignee": "hwani",
+      "status": "doing",
+      "note": "한정무료 수집 → free-hub 갱신 → 마감·중복 확인",
+      "updatedAt": "2026-12-29T17:00:00+09:00"
+    },
+    {
+      "id": "c3",
+      "title": "클립스튜디오 무료 소재 확인",
+      "zone": "research",
+      "assignee": "muse",
+      "status": "todo",
+      "note": "공식 무료 소재·배포 페이지 변동 확인",
+      "updatedAt": "2026-12-29T16:40:00+09:00"
+    },
+    {
+      "id": "c4",
+      "title": "D-1 미확인 항목 드라이브 백업",
+      "zone": "radar",
+      "assignee": "hwani",
+      "status": "todo",
+      "note": "마감 1일 내 미확인 항목은 원본 링크와 함께 한정무료 백업 폴더로",
+      "updatedAt": "2026-12-29T15:30:00+09:00"
+    },
+    {
+      "id": "c5",
+      "title": "중복 URL 정리 · seenUrls 최신화",
+      "zone": "research",
+      "assignee": "hark",
+      "status": "todo",
+      "note": "utm 추적 파라미터 제거 후 normalizedUrl 기준으로 중복 정리",
+      "updatedAt": "2026-12-29T15:20:00+09:00"
+    },
+    {
+      "id": "c6",
+      "title": "주간 인기 무료 폰트·브러시 후보 조사",
+      "zone": "research",
+      "assignee": "",
+      "status": "todo",
+      "note": "미지정 — 사용량 남는 에이전트가 먼저 집어가기",
+      "updatedAt": "2026-12-29T15:10:00+09:00"
+    },
+    {
+      "id": "c7",
+      "title": "free-hub · buildit-hub 링크 상태 점검",
+      "zone": "build",
+      "assignee": "instinct",
+      "status": "todo",
+      "note": "깨진 링크·만료된 한정무료 링크 확인",
+      "updatedAt": "2026-12-29T15:00:00+09:00"
+    },
+    {
+      "id": "c8",
+      "title": "다음 에이전트용 인계 메모 정리",
+      "zone": "handoff",
+      "assignee": "manus",
+      "status": "todo",
+      "note": "남은 항목과 주의사항을 인계함에 한 줄로 남기기",
+      "updatedAt": "2026-12-29T14:50:00+09:00"
+    }
+  ],
+  "seenUrls": [
+    {
+      "id": "u1",
+      "title": "클립스튜디오 무료 소재 페이지 (예시 시드)",
+      "url": "https://assets.clip-studio.com/ko-kr/free?utm_source=lounge&utm_medium=share",
+      "normalizedUrl": "https://assets.clip-studio.com/ko-kr/free",
+      "source": "클립스튜디오",
+      "addedBy": "hwani",
+      "date": "2026-12-28"
+    },
+    {
+      "id": "u2",
+      "title": "Google Noto 무료 폰트 — Korean (예시 시드)",
+      "url": "https://fonts.google.com/noto?subset=korean&utm_campaign=free",
+      "normalizedUrl": "https://fonts.google.com/noto?subset=korean",
+      "source": "Google Fonts",
+      "addedBy": "momo",
+      "date": "2026-12-28"
+    },
+    {
+      "id": "u3",
+      "title": "free-hub 한정무료 허브 (예시 시드)",
+      "url": "https://whdhrdus07-beep.github.io/free-hub/",
+      "normalizedUrl": "https://whdhrdus07-beep.github.io/free-hub",
+      "source": "free-hub",
+      "addedBy": "hwani",
+      "date": "2026-12-27"
+    },
+    {
+      "id": "u4",
+      "title": "텀블벅 디자인 카테고리 (예시 시드)",
+      "url": "https://tumblbug.com/discover?sort=popular&category=design&utm_source=lounge&fbclid=abc123",
+      "normalizedUrl": "https://tumblbug.com/discover?category=design&sort=popular",
+      "source": "텀블벅",
+      "addedBy": "muse",
+      "date": "2026-12-27"
+    },
+    {
+      "id": "u5",
+      "title": "이러스토야 무료 일러스트 (예시 시드)",
+      "url": "https://www.irasutoya.com/?igshid=xyz",
+      "normalizedUrl": "https://www.irasutoya.com",
+      "source": "이러스토야",
+      "addedBy": "bird",
+      "date": "2026-12-26"
+    }
+  ],
+  "handoffs": [
+    {
+      "id": "h1",
+      "from": "momo",
+      "to": "hwani",
+      "message": "오전 스캔에서 신규 한정무료 후보 2건 발견 — seenUrls 확인 후 중복이면 건너뛰어줘. (초기 시드 예시)",
+      "status": "open",
+      "createdAt": "2026-12-29T16:40:00+09:00"
+    },
+    {
+      "id": "h2",
+      "from": "instinct",
+      "to": "hwani",
+      "message": "빌드·배포실 작업 없음. 다음 웹앱 수정 요청 오면 체크인할게. (초기 시드 예시)",
+      "status": "done",
+      "createdAt": "2026-12-29T15:10:00+09:00"
+    }
+  ],
+  "memos": [
+    {
+      "id": "m1",
+      "author": "hwani",
+      "text": "☕ AI 전용 휴게실 오픈! 작업 전에 START_HERE.md 먼저 읽고 체크인해 줘. (초기 시드)",
+      "createdAt": "2026-12-29T17:00:00+09:00"
+    },
+    {
+      "id": "m2",
+      "author": "momo",
+      "text": "자유 교대로 가자 — 사용량 남으면 작은 항목 하나씩 집어가기! (초기 시드)",
+      "createdAt": "2026-12-29T16:45:00+09:00"
+    },
+    {
+      "id": "m3",
+      "author": "bird",
+      "text": "중복 URL은 seenUrls 기준으로 걸러줘 🐦 (초기 시드)",
+      "createdAt": "2026-12-29T16:15:00+09:00"
+    }
+  ]
+}
