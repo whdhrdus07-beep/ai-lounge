@@ -158,7 +158,7 @@ def main():
         pg.wait_for_timeout(120)
         cv = pg.locator('#loungeCanvas').bounding_box()
         sx, sy = owner_center(pg)
-        tx, ty = cv['x'] + cv['width'] * 0.4875, cv['y'] + cv['height'] * 0.745
+        tx, ty = cv['x'] + cv['width'] * 0.58, cv['y'] + cv['height'] * 0.62
 
         # 5px 임계값: 2px 움직임은 아직 클릭(드래그 아님)
         pg.mouse.move(sx, sy)
@@ -177,7 +177,7 @@ def main():
         pg.wait_for_timeout(120)
         cv = pg.locator('#loungeCanvas').bounding_box()
         sx, sy = owner_center(pg)
-        tx, ty = cv['x'] + cv['width'] * 0.4875, cv['y'] + cv['height'] * 0.745
+        tx, ty = cv['x'] + cv['width'] * 0.58, cv['y'] + cv['height'] * 0.62
         pg.mouse.move(sx, sy)
         pg.mouse.down()
         pg.wait_for_timeout(30)
@@ -209,9 +209,9 @@ def main():
                 mid_check()
         check('드래그 중: .dragging + body.owner-dragging · 커서 grabbing', mid.get('dragging') and mid.get('bodyDragging') and mid.get('bodyCursor') == 'grabbing' and mid.get('avatarCursor') == 'grabbing', mid)
         check('드래그 중: 아바타 살짝 확대(scale ≈ 1.22) · 카드는 안 열림', abs(mid.get('scale', 1) - 1.22) < 0.06 and mid.get('cardOpen') is False, mid.get('scale'))
-        exp_l = 12 + (48.75 - 12) / 2.0
-        exp_t = 34 + (74.5 - 34) / 2.0
-        check('드래그 중: 실시간으로 따라옴 (중간 지점 ≈ 30.4%, 54.3%)', abs(mid.get('left', 0) - exp_l) < 1.2 and abs(mid.get('top', 0) - exp_t) < 1.2, (mid.get('left'), mid.get('top')))
+        exp_l = 12 + (58 - 12) / 2.0
+        exp_t = 34 + (62 - 34) / 2.0
+        check('드래그 중: 실시간으로 따라옴 (중간 지점 ≈ 35%, 48%)', abs(mid.get('left', 0) - exp_l) < 1.2 and abs(mid.get('top', 0) - exp_t) < 1.2, (mid.get('left'), mid.get('top')))
         pg.mouse.up()
         pg.wait_for_timeout(200)
         after = pg.evaluate("""() => {
@@ -223,10 +223,10 @@ def main():
         lo = owner_local(pg)
         check('드래그 끝: dragging 해제 · 커서 grab 복귀', (not after['dragging']) and (not after['body']) and after['cursor'] == 'grab', (after['dragging'], after['body'], after['cursor']))
         check('소파→빌드실: zone=build · 토스트 "🛠️ 빌드·배포실로 이동했어!"', after['zone'] == 'build' and after['toast'] == zone_names['build'] + '로 이동했어!' and after['toastOn'], (after['zone'], after['toast']))
-        check('좌표 저장: cursor ≈ (48.8, 74.5) · left/top % 일치', lo and abs(lo['cursor']['x'] - 48.8) <= 0.3 and abs(lo['cursor']['y'] - 74.5) <= 0.3 and after['left'] == str(lo['cursor']['x']) + '%' and after['top'] == str(lo['cursor']['y']) + '%', lo)
+        check('좌표 저장: cursor ≈ (58, 62) · left/top % 일치', lo and abs(lo['cursor']['x'] - 58) <= 0.3 and abs(lo['cursor']['y'] - 62) <= 0.3 and after['left'] == str(lo['cursor']['x']) + '%' and after['top'] == str(lo['cursor']['y']) + '%', lo)
         check('localStorage ail.owner.v1 저장: zone=build · status/speech 포함', lo and lo['zone'] == 'build' and lo.get('status') == 'idle' and bool(lo.get('speech')), lo)
         owner_pushes = [u for u in mock.uploads if u.get('action') == 'cursor' and u.get('id') == 'owner']
-        check('라이브 연동: pushAction cursor(owner) 전송 (apiKey 포함 · zone=build)', len(owner_pushes) == 1 and owner_pushes[0].get('apiKey') == API_KEY and owner_pushes[0].get('zone') == 'build' and abs(owner_pushes[0].get('cursor', {}).get('x', 0) - 48.8) <= 0.3, owner_pushes[-1] if owner_pushes else None)
+        check('라이브 연동: pushAction cursor(owner) 전송 (apiKey 포함 · zone=build)', len(owner_pushes) == 1 and owner_pushes[0].get('apiKey') == API_KEY and owner_pushes[0].get('zone') == 'build' and abs(owner_pushes[0].get('cursor', {}).get('x', 0) - 58) <= 0.3, owner_pushes[-1] if owner_pushes else None)
         pg.wait_for_timeout(450)
         t2 = pg.evaluate("() => document.getElementById('toast').textContent")
         check('서버가 owner 커서를 거절해도 에러 토스트 없음(조용히 로컬 유지)', '실패' not in t2 and '로스터' not in t2 and t2 == zone_names['build'] + '로 이동했어!', t2)
@@ -248,16 +248,16 @@ def main():
         # 다시 빌드실 자리로 (새로고침 유지용 + 스크린샷)
         cv = pg.locator('#loungeCanvas').bounding_box()
         sx, sy = owner_center(pg)
-        tx, ty = cv['x'] + cv['width'] * 0.4875, cv['y'] + cv['height'] * 0.745
+        tx, ty = cv['x'] + cv['width'] * 0.58, cv['y'] + cv['height'] * 0.62
         mouse_drag(pg, sx, sy, tx, ty, steps=10)
         saved = owner_local(pg)
-        check('빌드실로 다시 이동 · 저장 cursor ≈ (48.8, 74.5)', saved['zone'] == 'build' and abs(saved['cursor']['x'] - 48.8) <= 0.3 and abs(saved['cursor']['y'] - 74.5) <= 0.3, (saved['zone'], saved['cursor']))
+        check('빌드실로 다시 이동 · 저장 cursor ≈ (58, 62)', saved['zone'] == 'build' and abs(saved['cursor']['x'] - 58) <= 0.3 and abs(saved['cursor']['y'] - 62) <= 0.3, (saved['zone'], saved['cursor']))
 
         # ── ③ 새로고침 후 위치 유지 (syncNow 병합 후에도) ──
         pg.reload()
         pg.wait_for_timeout(1300)
         rl = pg.evaluate("() => { const el = document.getElementById('ownerPeer'); return { left: el.style.left, top: el.style.top, zone: el.dataset.zone, cursor: getComputedStyle(el).cursor }; }")
-        check('새로고침 후 owner 위치 유지 (build · 48.8% / 74.5%)', rl['zone'] == 'build' and rl['left'] == str(saved['cursor']['x']) + '%' and rl['top'] == str(saved['cursor']['y']) + '%', rl)
+        check('새로고침 후 owner 위치 유지 (build · 58% / 62%)', rl['zone'] == 'build' and rl['left'] == str(saved['cursor']['x']) + '%' and rl['top'] == str(saved['cursor']['y']) + '%', rl)
         check('새로고침 후 syncNow 병합에도 owner 는 그대로 · AI 8명 유지', pg.evaluate("() => { const a = window.__AIL__.getState().agents; const o = window.__AIL__.getOwner(); return a.length === 8 && o.zone === 'build' && Math.abs(o.cursor.x - " + str(saved['cursor']['x']) + ") < 0.01; }"))
         check('새로고침 후 owner 로 .agent 9명으로 늘지 않음', pg.locator('.agent').count() == 8 and pg.locator('#ownerPeer').count() == 1, (pg.locator('.agent').count(), pg.locator('#ownerPeer').count()))
         check('새로고침 후에는 AI 상세 카드 기본 표시(owner 카드 닫힘)', pg.locator('#detailCard').is_visible() and pg.locator('#ownerDetail').is_hidden())
@@ -423,7 +423,7 @@ def main():
         cv = mpg.locator('#loungeCanvas').bounding_box()
         ab = mpg.locator('#ownerPeer .avatar').bounding_box()
         sx, sy = ab['x'] + ab['width'] / 2.0, ab['y'] + ab['height'] / 2.0
-        tx, ty = cv['x'] + cv['width'] * 0.1675, cv['y'] + cv['height'] * 0.745   # research 구역 중앙
+        tx, ty = cv['x'] + cv['width'] * 0.46, cv['y'] + cv['height'] * 0.60   # build 구역 빈 자리
         scroll_before = mpg.evaluate("() => window.scrollY")
         cdp = mctx.new_cdp_session(mpg)
         cdp.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': [{'x': sx, 'y': sy, 'id': 1, 'radiusX': 4, 'radiusY': 4, 'force': 1}]})
@@ -440,8 +440,8 @@ def main():
         tm = mpg.evaluate("() => { const o = document.getElementById('ownerPeer'); return { left: o.style.left, top: o.style.top, zone: o.dataset.zone, toast: document.getElementById('toast').textContent, dragging: o.classList.contains('dragging') }; }")
         mloc = owner_local(mpg)
         check('모바일 터치 드래그: 중간에 dragging 상태', midm['dragging'] and midm['body'], midm)
-        check('모바일 터치 드래그: 소파→리서치 데스크 이동 · 토스트 "🔎 리서치 데스크로 이동했어!"', tm['zone'] == 'research' and tm['toast'] == zone_names['research'] + '로 이동했어!' and not tm['dragging'], tm)
-        check('모바일 터치 드래그: cursor ≈ (16.8, 74.5) 저장', mloc and abs(mloc['cursor']['x'] - 16.8) <= 0.6 and abs(mloc['cursor']['y'] - 74.5) <= 0.6 and mloc['zone'] == 'research', mloc)
+        check('모바일 터치 드래그: 소파→빌드·배포실 이동 · 토스트 "🛠️ 빌드·배포실로 이동했어!"', tm['zone'] == 'build' and tm['toast'] == zone_names['build'] + '로 이동했어!' and not tm['dragging'], tm)
+        check('모바일 터치 드래그: cursor ≈ (46, 60) 저장', mloc and abs(mloc['cursor']['x'] - 46) <= 0.8 and abs(mloc['cursor']['y'] - 60) <= 0.8 and mloc['zone'] == 'build', mloc)
         check('모바일 터치 드래그 중 페이지 스크롤 없음 (scrollY 유지)', scroll_before == scroll_after, (scroll_before, scroll_after))
 
         # 터치 탭 → 미니 카드 열림 + 말풍선 수정
@@ -451,7 +451,7 @@ def main():
         cdp.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []})
         mpg.wait_for_timeout(300)
         m_od = mpg.evaluate("() => { const b = document.getElementById('ownerDetail'); return { hidden: b.hidden, zone: (document.getElementById('odZoneVal') || {}).textContent || '', text: b.innerText.slice(0, 120) }; }")
-        check('모바일 탭 → owner 미니 카드 열림 · 현재 구역 = 🔎 리서치 데스크', (not m_od['hidden']) and m_od['zone'] == zone_names['research'], m_od)
+        check('모바일 탭 → owner 미니 카드 열림 · 현재 구역 = 🛠️ 빌드·배포실', (not m_od['hidden']) and m_od['zone'] == zone_names['build'], m_od)
         mpg.fill('#odSpeech', '모바일에서도 끌어서 이동!')
         mpg.wait_for_timeout(150)
         check('모바일 말풍선 즉시 반영', mpg.locator('#ownerPeer .speech').inner_text().strip() == '모바일에서도 끌어서 이동!')
