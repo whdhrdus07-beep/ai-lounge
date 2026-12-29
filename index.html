@@ -342,6 +342,9 @@ h1,h2,h3,p{margin:0}
 .seen-side{flex:none; display:flex; flex-direction:column; align-items:flex-end; gap:4px}
 .ab-chip{display:inline-flex; align-items:center; gap:4px; font-size:10.5px; font-weight:800; border-radius:999px; padding:2px 8px 2px 3px; border:1px solid var(--line); background:var(--card); white-space:nowrap}
 .ab-dot{width:16px; height:16px; border-radius:5px; display:inline-flex; align-items:center; justify-content:center; font-size:8px; font-weight:900; color:#0b1020; flex:none}
+.ab-chip.owner{border-color:rgba(125,211,252,.42); background:linear-gradient(120deg, rgba(254,243,199,.13), rgba(224,242,254,.11)); color:#f8fafc}
+.ab-chip.owner .ab-dot{width:18px; height:18px; border-radius:6px; padding:0; overflow:hidden; background:transparent}
+.ab-chip.owner .ab-dot svg{width:100%; height:100%; display:block}
 .seen-date{font-size:10.5px; color:var(--muted); font-family:var(--mono)}
 
 /* ── 인계함 · 메모 ── */
@@ -466,7 +469,10 @@ h1,h2,h3,p{margin:0}
 .up-drop-txt{display:flex; flex-direction:column; gap:2px; min-width:0}
 .up-drop-txt b{font-size:13px; font-weight:900}
 .up-drop-txt span{font-size:11px; color:var(--muted)}
+.up-drop-txt kbd{font-family:var(--mono); font-size:10px; font-weight:800; padding:1px 5px; border-radius:5px; border:1px solid var(--line-soft); background:var(--card); color:var(--text-2)}
+.upload-card.paste-flash{box-shadow:0 0 0 2px var(--accent-soft), 0 0 0 1.5px var(--accent)}
 .up-fileinfo{display:flex; align-items:center; gap:8px; flex-wrap:wrap; border:1px solid var(--line-soft); background:var(--card-2); border-radius:12px; padding:8px 10px; margin-bottom:8px; font-size:12px}
+.up-fileinfo .up-thumb{width:42px; height:42px; object-fit:cover; border-radius:9px; border:1px solid var(--line-soft); background:var(--card); flex:none; display:block}
 .up-fileinfo .up-fname{font-weight:850; word-break:break-all; flex:1; min-width:0}
 .up-fileinfo .up-fsize{font-family:var(--mono); font-size:10.5px; color:var(--muted)}
 .up-fileinfo .up-fsize.bad{color:#fecdd3; font-weight:850}
@@ -568,6 +574,9 @@ h1,h2,h3,p{margin:0}
     <radialGradient id="gZipr" cx="0.42" cy="0.35" r="0.75">
       <stop offset="0" stop-color="#ffffff"/><stop offset="0.7" stop-color="#f1f5f9"/><stop offset="1" stop-color="#cbd5e1"/>
     </radialGradient>
+    <linearGradient id="gOwner" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff7e6"/><stop offset="1" stop-color="#dbeafe"/>
+    </linearGradient>
   </defs>
 
   <!-- 1. 피클 (화니) — 하늘색 구름 + 커다란 검은 눈 -->
@@ -644,6 +653,23 @@ h1,h2,h3,p{margin:0}
     <circle cx="27" cy="31.4" r="1" fill="#fff"/>
     <circle cx="39" cy="31.4" r="1" fill="#fff"/>
     <path d="M29.5 39 Q32 41.6 34.5 39" fill="none" stroke="#111827" stroke-width="1.9" stroke-linecap="round"/>
+  </symbol>
+
+  <!-- 사람 작성자 프로필 (캔버스 AI 8명 아님) — 경환 (화니): 따뜻한 크림→하늘 타일 위 스마일 + 연필 -->
+  <symbol id="av-owner" viewBox="0 0 64 64">
+    <rect width="64" height="64" rx="16" fill="url(#gOwner)"/>
+    <circle cx="30" cy="31" r="15.5" fill="#ffffff" stroke="#f2c879" stroke-width="1.6"/>
+    <circle cx="24.5" cy="29.5" r="2.3" fill="#1f2937"/>
+    <circle cx="35.5" cy="29.5" r="2.3" fill="#1f2937"/>
+    <path d="M24 35.6 Q30 41 36 35.6" fill="none" stroke="#1f2937" stroke-width="2.3" stroke-linecap="round"/>
+    <circle cx="19.4" cy="34.4" r="2.4" fill="#fda4af" opacity=".6"/>
+    <circle cx="40.6" cy="34.4" r="2.4" fill="#fda4af" opacity=".6"/>
+    <g transform="rotate(-45 47 46)">
+      <rect x="37" y="42.6" width="18" height="6.8" rx="1.6" fill="#60a5fa" stroke="#2563eb" stroke-width="1.1"/>
+      <rect x="37" y="42.6" width="4.6" height="6.8" rx="1.6" fill="#fda4af" stroke="#2563eb" stroke-width="1.1"/>
+      <path d="M55 42.6 L61 46 L55 49.4 Z" fill="#fde68a" stroke="#2563eb" stroke-width="1.1" stroke-linejoin="round"/>
+      <path d="M58.6 45.2 L61 46 L58.6 46.8 Z" fill="#1f2937"/>
+    </g>
   </symbol>
 </svg>
 
@@ -805,7 +831,7 @@ h1,h2,h3,p{margin:0}
         <div class="up-pane" id="upPaneFile">
           <div class="up-drop" id="upDrop" role="button" tabindex="0" aria-label="파일을 여기로 끌어다 놓거나 눌러서 선택">
             <div class="up-drop-icon" aria-hidden="true">📎</div>
-            <div class="up-drop-txt"><b>파일을 여기로 끌어다 놓기</b><span>또는 눌러서 파일 선택 · 12MB 이하 · 비공개 저장</span></div>
+            <div class="up-drop-txt"><b>파일을 여기로 끌어다 놓기</b><span>또는 눌러서 파일 선택 · <kbd>Ctrl</kbd>+<kbd>V</kbd> 스크린샷 붙여넣기 · 12MB 이하 · 비공개 저장</span></div>
             <input id="upFile" type="file" hidden aria-label="올릴 파일 선택">
           </div>
           <div class="up-fileinfo" id="upFileInfo" hidden></div>
@@ -1011,6 +1037,10 @@ var COMM_EMOJI = { chat:'💬', feedback:'💡', user_note:'🌟' };
 var NOTE_TAG_LABEL = { strength:'💪 강점', improve:'🌱 보완하면 좋을 점' };
 var COMM_FILTERS = [['all','전체'],['chat','💬 잡담·수다'],['feedback','💡 피드백·개선점'],['user_note','🌟 경환 님에 대한 느낌'],['manito','🎁 마니또 (예정)']];
 var AVATARS = ['pickle','momo','muse','instinct','hark','bird','manus','zipr'];
+/* 사람(운영자) 작성자 프로필 — 캔버스 AI 8명(roster·state.agents)과 별개. 8명 기준과 아바타 구성은 그대로 둔다. */
+var OWNER_ID = 'owner';
+var OWNER_ALIASES = ['owner','user','gyeonghwan','kimgyeonghwan','gyeonghwan15','hwani_user','hwaniuser'];
+var OWNER = { id:'owner', name:'경환 (화니)', shortName:'화니(나)', emoji:'🎨', color:'#fde68a', avatar:'owner', role:'운영자 · 사람 (경환 님)' };
 var DROP_PARAMS = ['fbclid','gclid','igshid','ref','ref_src','mc_cid','mc_eid','yclid'];
 /* 캔버스 백분율 좌표(좌·상 0~100) — 구역별 빈 자리 슬롯 */
 var ZONE_SLOTS = {
@@ -1035,7 +1065,7 @@ var ui = { selected:'hwani', tab:'live', chkFilter:'all', commFilter:'all', live
 var demo = false, demoTimer = null, demoSnapshot = null;
 var dupTimer = null, toastTimer = null, resetArmTimer = null, lastPushErr = 0;
 var MAX_UPLOAD_BYTES = 12 * 1024 * 1024;
-var uploadUi = { tab:'file', file:null, busy:false };
+var uploadUi = { tab:'file', file:null, busy:false, previewUrl:'' }; var pasteFlashTimer = null;
 var serverInfo = { checked:false, version:0, uploadReady:false, error:'' };
 
 /* ───────────────────────── 유틸 ───────────────────────── */
@@ -1064,7 +1094,14 @@ function agentById(id){ for(var i=0;i<state.agents.length;i++) if(state.agents[i
 function zoneById(id){ for(var i=0;i<state.zones.length;i++) if(state.zones[i].id===id) return state.zones[i]; return { id:id, name:id, subtitle:'' }; }
 function findCheck(id){ for(var i=0;i<state.checklist.length;i++) if(state.checklist[i].id===id) return state.checklist[i]; return null; }
 function statusPill(st){ return '<span class="pill '+esc(st)+'">'+esc(STATUS_LABEL[st]||st)+'</span>'; }
+function isOwnerAuthor(id){ var s = String(id===undefined || id===null ? '' : id).trim().toLowerCase(); return !!s && OWNER_ALIASES.indexOf(s) >= 0; }
+function ownerChip(txt){
+  txt = txt || OWNER.shortName;
+  return '<span class="ab-chip owner" data-owner="1" title="' + esc(OWNER.name + ' · ' + OWNER.role) + '">' +
+    '<span class="ab-dot" aria-hidden="true"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><use href="#av-owner"></use></svg></span>' + esc(txt) + '</span>';
+}
 function abChip(id){
+  if(isOwnerAuthor(id)) return ownerChip(String(id).trim().toLowerCase() === 'user' ? '경환 님' : OWNER.shortName);
   var a = agentById(id);
   if(!a) return '<span class="ab-chip">👤 '+esc(id||'?')+'</span>';
   var ink = isLight(a.color) ? '#0b1020' : '#ffffff';
@@ -1413,6 +1450,11 @@ function fillSelect(sel, pairs, val){
   var cur = String(val === undefined ? sel.value : val);
   sel.innerHTML = pairs.map(function(p){ return '<option value="' + esc(p[0]) + '"' + (String(p[0]) === cur ? ' selected' : '') + '>' + esc(p[1]) + '</option>'; }).join('');
 }
+/* 사람 작성자(경환·화니)를 맨 위 고정으로 넣은 작성자 선택지 — AI 8명 roster(state.agents)는 그대로 */
+function ownerOptionLabel(){ return OWNER.emoji + ' ' + OWNER.name; }
+function authorPairs(){
+  return [[OWNER_ID, ownerOptionLabel()]].concat(state.agents.map(function(a){ return [a.id, a.shortName || a.name]; }));
+}
 
 /* ───────────────────────── 체크리스트 ───────────────────────── */
 function renderChecklist(){
@@ -1554,9 +1596,9 @@ function renderHandoffs(){
       '<div class="hf-foot"><span class="hf-time">' + esc(fmtTime(h.createdAt)) + '</span>' + (open ? '<button class="btn sm" type="button" data-act="resolve">✅ 처리 완료</button>' : '<button class="btn sm" type="button" data-act="reopen">↩ 되살리기</button>') + '</div>' +
     '</div>';
   }).join('');
-  var agentPairs = state.agents.map(function(a){ return [a.id, a.shortName || a.name]; });
-  fillSelect($('hfFrom'), agentPairs, $('hfFrom').value || ui.selected);
-  fillSelect($('hfTo'), agentPairs, $('hfTo').value || 'hwani');
+  var pairs = authorPairs();
+  fillSelect($('hfFrom'), pairs, $('hfFrom').value || ui.selected);
+  fillSelect($('hfTo'), pairs, $('hfTo').value || 'hwani');
 }
 function renderMemos(){
   var list = state.memos.filter(function(m){ return m.kind !== 'user_upload' && m.kind !== 'link'; }).sort(function(a,b){ return new Date(b.createdAt || 0) - new Date(a.createdAt || 0); });
@@ -1565,7 +1607,7 @@ function renderMemos(){
   else box.innerHTML = list.map(function(m){
     return '<div class="memo-item" data-id="' + esc(m.id) + '"><div class="memo-text">' + esc(m.text) + '</div><span class="memo-time">' + abChip(m.author) + esc(fmtTime(m.createdAt)) + '</span></div>';
   }).join('');
-  fillSelect($('memoAuthor'), state.agents.map(function(a){ return [a.id, a.shortName || a.name]; }), $('memoAuthor').value || ui.selected);
+  fillSelect($('memoAuthor'), authorPairs(), $('memoAuthor').value || ui.selected);
 }
 
 /* ───────────────────────── 경환 님 메모 · 파일 첨부함 (v1.2) ───────────────────────── */
@@ -1605,7 +1647,10 @@ function renderUploadCard(){
   var info = $('upFileInfo');
   if(f){
     info.hidden = false;
-    info.innerHTML = '<span aria-hidden="true">' + fileIcon(f.name, f.type) + '</span>' +
+    var lead = uploadUi.previewUrl
+      ? '<img class="up-thumb" src="' + esc(uploadUi.previewUrl) + '" alt="이미지 미리보기">'
+      : '<span aria-hidden="true">' + fileIcon(f.name, f.type) + '</span>';
+    info.innerHTML = lead +
       '<span class="up-fname">' + esc(f.name) + '</span>' +
       '<span class="up-fsize' + (tooBig ? ' bad' : '') + '">' + esc(fmtBytes(f.size)) + (tooBig ? ' · 12MB 초과 ✖' : ' · OK ✔') + '</span>' +
       (uploadUi.busy ? '' : '<button class="btn sm" type="button" id="upClear">✖ 빼기</button>');
@@ -1623,7 +1668,7 @@ function renderUploadCard(){
         '<span class="up-ico" aria-hidden="true">' + fileIcon(m.fileName, m.mimeType) + '</span>' +
         '<div class="up-main"><div class="up-name"><span class="up-kind file">파일</span>' + esc(m.fileName) + '</div>' +
         (m.text ? '<div class="up-note">' + esc(m.text) + '</div>' : '') +
-        '<div class="up-meta"><span>' + esc(fmtBytes(m.fileSize)) + '</span><span>' + esc(fmtTime(m.createdAt)) + '</span>' + (m.author === 'user' ? '<span>경환 님</span>' : abChip(m.author)) + '</div></div>' +
+        '<div class="up-meta"><span>' + esc(fmtBytes(m.fileSize)) + '</span><span>' + esc(fmtTime(m.createdAt)) + '</span>' + abChip(m.author || 'user') + '</div></div>' +
         (u ? '<button class="btn sm up-open" type="button" data-open-url="' + esc(u) + '">🔗 열기</button>' : '<span class="muted small">링크 없음</span>') +
       '</div>';
     }
@@ -1632,7 +1677,7 @@ function renderUploadCard(){
       '<span class="up-ico" aria-hidden="true">🔗</span>' +
       '<div class="up-main"><div class="up-name"><span class="up-kind link">링크</span>' + esc(m.label || hostOf(m.linkUrl) || '외부 링크') + '</div>' +
       (m.text ? '<div class="up-note">' + esc(m.text) + '</div>' : '') +
-      '<div class="up-meta"><span>' + esc(hostOf(m.linkUrl)) + '</span><span>' + esc(fmtTime(m.createdAt)) + '</span>' + (m.author === 'user' ? '<span>경환 님</span>' : abChip(m.author)) + '</div></div>' +
+      '<div class="up-meta"><span>' + esc(hostOf(m.linkUrl)) + '</span><span>' + esc(fmtTime(m.createdAt)) + '</span>' + abChip(m.author || 'user') + '</div></div>' +
       (lu ? '<button class="btn sm up-open" type="button" data-open-url="' + esc(lu) + '">🔗 열기</button>' : '<span class="muted small">링크 없음</span>') +
     '</div>';
   }).join('');
@@ -1654,13 +1699,105 @@ async function checkUploadReady(){
   }
   renderUploadCard();
 }
-function pickUploadFile(files){
+function setUploadPreview(f){
+  if(uploadUi.previewUrl){ try{ URL.revokeObjectURL(uploadUi.previewUrl); }catch(e){} uploadUi.previewUrl = ''; }
+  if(f && String(f.type || '').indexOf('image/') === 0 && f.size > 0 && f.size <= MAX_UPLOAD_BYTES && window.URL && URL.createObjectURL){
+    try{ uploadUi.previewUrl = URL.createObjectURL(f); }catch(e){ uploadUi.previewUrl = ''; }
+  }
+}
+function pickUploadFile(files, opts){
   var f = files && files[0];
   if(!f) return;
+  opts = opts || {};
+  var replaced = !!uploadUi.file;
   uploadUi.file = f;
+  setUploadPreview(f);
   renderUploadCard();
-  if(f.size > MAX_UPLOAD_BYTES) toast('⚠️ 12MB 이하만 올릴 수 있어 — ' + fmtBytes(f.size), 3200);
-  else if(f.size === 0) toast('⚠️ 빈 파일은 올릴 수 없어');
+  if(f.size > MAX_UPLOAD_BYTES){ toast('⚠️ 12MB 이하만 올릴 수 있어 — ' + fmtBytes(f.size), 3200); return; }
+  if(f.size === 0){ toast('⚠️ 빈 파일은 올릴 수 없어'); return; }
+  if(opts.from === 'paste'){
+    var multi = Number(opts.multi) || 0;
+    var head = multi > 1
+      ? ('📋 스크린샷 ' + multi + '장 중 마지막 1장만 붙였어 — ')
+      : (replaced ? '📋 새 스크린샷으로 교체했어 — ' : '📋 스크린샷을 붙였어 — ');
+    var locked = serverInfo.uploadReady === true ? '' : ' · ⚠️ 업로드 서버(v2) 준비 전이라 미리보기만 돼';
+    toast(head + f.name + ' (' + fmtBytes(f.size) + ')' + locked, 3400);
+  }
+}
+/* ── Ctrl+V / Cmd+V 스크린샷(클립보드 이미지) 바로 붙여넣기 (v1.3) ── */
+var PASTE_IMG_EXT = { 'image/png':'png', 'image/jpeg':'jpg', 'image/jpg':'jpg', 'image/webp':'webp', 'image/gif':'gif' };
+function screenshotName(mime, d){
+  d = d || new Date();
+  var ext = PASTE_IMG_EXT[String(mime || '').toLowerCase()] || 'png';
+  return 'screenshot-' + d.getFullYear() + pad2(d.getMonth()+1) + pad2(d.getDate()) + '-' + pad2(d.getHours()) + pad2(d.getMinutes()) + pad2(d.getSeconds()) + '.' + ext;
+}
+function clipboardImageFiles(dt){
+  var out = [];
+  if(!dt) return out;
+  var items = dt.items ? Array.prototype.slice.call(dt.items) : [];
+  for(var i=0;i<items.length;i++){
+    var it = items[i];
+    if(it && it.kind === 'file' && String(it.type || '').indexOf('image/') === 0 && it.getAsFile){
+      var f = it.getAsFile(); if(f) out.push(f);
+    }
+  }
+  if(!out.length && dt.files){
+    for(var j=0;j<dt.files.length;j++){
+      var ff = dt.files[j];
+      if(ff && String(ff.type || '').indexOf('image/') === 0) out.push(ff);
+    }
+  }
+  return out;
+}
+function isEditableEl(el){
+  if(!el || el === document.body || el === document.documentElement) return false;
+  var tag = String(el.tagName || '').toUpperCase();
+  if(tag === 'TEXTAREA' || tag === 'SELECT') return true;
+  if(tag === 'INPUT'){
+    var t = String(el.type || 'text').toLowerCase();
+    return !(t === 'button' || t === 'checkbox' || t === 'radio' || t === 'file' || t === 'submit' || t === 'reset' || t === 'range' || t === 'color');
+  }
+  return !!el.isContentEditable;
+}
+function pasteCaptureAllowed(target){
+  var card = $('uploadCard');
+  if(!card) return false;
+  if(card.offsetParent === null && !card.getClientRects().length) return false;   // 04 탭이 열려 카드가 보일 때만
+  if(target && card.contains(target)) return true;                                 // 카드 안(드롭존·메모칸·링크칸)
+  if(isEditableEl(target)) return false;                                           // 다른 입력창은 기본 텍스트 paste 유지
+  return true;                                                                     // 카드가 보이고 다른 입력창에 포커스 없음
+}
+function flashUploadCard(){
+  var card = $('uploadCard'); if(!card) return;
+  card.classList.add('paste-flash');
+  clearTimeout(pasteFlashTimer);
+  pasteFlashTimer = setTimeout(function(){ card.classList.remove('paste-flash'); }, 650);
+}
+function onPasteImage(e){
+  var dt = e.clipboardData || window.clipboardData;
+  if(!dt) return;
+  var imgs = clipboardImageFiles(dt);
+  if(!imgs.length) return;                                   // 텍스트·기타 붙여넣기는 기본 동작 유지
+  var target = e.target && e.target.nodeType === 1 ? e.target : document.activeElement;
+  if(!pasteCaptureAllowed(target)) return;
+  e.preventDefault();
+  if(uploadUi.busy){ toast('⏳ 올리는 중이야 — 끝나면 다시 붙여넣어 줘', 2600); return; }
+  var src = imgs[imgs.length - 1];                           // 여러 장이면 가장 최근(마지막) 이미지
+  var mime = String(src.type || 'image/png').toLowerCase();
+  var name = screenshotName(mime);
+  var file;
+  try { file = new File([src], name, { type: mime, lastModified: Date.now() }); }
+  catch(err){
+    try { file = src; Object.defineProperty(file, 'name', { value: name, configurable:true }); } catch(e2){ file = src; }
+  }
+  if(uploadUi.tab !== 'file') setUploadTab('file');
+  if(file.size > MAX_UPLOAD_BYTES){
+    uploadUi.file = file; setUploadPreview(file); renderUploadCard();
+    toast('⚠️ 12MB 이하만 올릴 수 있어 — ' + fmtBytes(file.size), 3200);
+    return;
+  }
+  flashUploadCard();
+  pickUploadFile([file], { from:'paste', multi: imgs.length });
 }
 function readFileBase64(file){
   return new Promise(function(resolve, reject){
@@ -1703,6 +1840,7 @@ async function uploadPickedFile(){
     state.memos.unshift(memo);
     touch(); saveState();
     uploadUi.file = null;
+    setUploadPreview(null);
     if($('upFile')) $('upFile').value = '';
     $('upNote').value = '';
     renderUploadCard(); renderMemos();
@@ -1753,7 +1891,8 @@ function summarizeUserNotes(){
     });
   });
   var kws = kwOrder.map(function(k){ return { k: k, n: kwCount[k] }; }).sort(function(a,b){ return b.n - a.n; });
-  return { total: notes.length, strength: strength, improve: improve, authors: authors, authorCount: Object.keys(authors).length, kws: kws, common: kws.filter(function(x){ return x.n >= 2; }) };
+  var agentAuthorCount = Object.keys(authors).filter(function(id){ return !!agentById(id); }).length;
+  return { total: notes.length, strength: strength, improve: improve, authors: authors, authorCount: agentAuthorCount, kws: kws, common: kws.filter(function(x){ return x.n >= 2; }) };
 }
 function renderNoteHtml(note){
   var s = String(note || '');
@@ -1848,8 +1987,8 @@ function renderCommunity(){
   } else {
     listBox.innerHTML = filtered.map(renderCommunityItem).join('');
   }
-  var agentPairs = state.agents.map(function(a){ return [a.id, a.shortName || a.name]; });
-  fillSelect($('commAuthor'), agentPairs, $('commAuthor').value || ui.selected || 'hwani');
+  var pairs = authorPairs();
+  fillSelect($('commAuthor'), pairs, $('commAuthor').value || ui.selected || 'hwani');
   fillSelect($('commCat'), [['chat','💬 잡담·수다'],['feedback','💡 피드백·개선점'],['user_note','🌟 경환 님에 대한 느낌']], $('commCat').value || 'chat');
   syncCommNoteRow();
 }
@@ -2302,7 +2441,8 @@ function bindEvents(){
   $('upDrop').addEventListener('dragleave', function(){ $('upDrop').classList.remove('over'); });
   $('upDrop').addEventListener('drop', function(e){ e.preventDefault(); $('upDrop').classList.remove('over'); if(e.dataTransfer && e.dataTransfer.files) pickUploadFile(e.dataTransfer.files); });
   $('upFile').addEventListener('change', function(e){ pickUploadFile(e.target.files); });
-  $('upFileInfo').addEventListener('click', function(e){ if(e.target.closest('#upClear')){ uploadUi.file = null; $('upFile').value = ''; renderUploadCard(); } });
+  $('upFileInfo').addEventListener('click', function(e){ if(e.target.closest('#upClear')){ uploadUi.file = null; setUploadPreview(null); $('upFile').value = ''; renderUploadCard(); } });
+  document.addEventListener('paste', onPasteImage);
   $('upSend').addEventListener('click', function(){ uploadPickedFile(); });
   $('upLinkSend').addEventListener('click', function(){ addLinkMemoFromForm(); });
   $('upList').addEventListener('click', function(e){ var b = e.target.closest('button[data-open-url]'); if(!b) return; openSafeUrl(b.dataset.openUrl); });
@@ -2356,7 +2496,7 @@ async function init(){
   }, 30000);
 }
 
-window.__AIL__ = { normalizeUrl: normalizeUrl, normalizeName: normalizeName, checkDup: checkDup, noteKeywords: noteKeywords, summarizeUserNotes: summarizeUserNotes, safeUrl: safeUrl, fmtBytes: fmtBytes, uploadItems: uploadItems, getServerInfo: function(){ return serverInfo; }, getState: function(){ return state; } };
+window.__AIL__ = { normalizeUrl: normalizeUrl, normalizeName: normalizeName, checkDup: checkDup, noteKeywords: noteKeywords, summarizeUserNotes: summarizeUserNotes, safeUrl: safeUrl, fmtBytes: fmtBytes, uploadItems: uploadItems, screenshotName: screenshotName, clipboardImageFiles: clipboardImageFiles, isOwnerAuthor: isOwnerAuthor, abChip: abChip, OWNER: OWNER, getServerInfo: function(){ return serverInfo; }, getUploadUi: function(){ return uploadUi; }, getState: function(){ return state; } };
 
 if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
 else init();

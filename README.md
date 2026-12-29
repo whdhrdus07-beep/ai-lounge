@@ -92,7 +92,7 @@ LD_LIBRARY_PATH=/workspace/.aptwork/jslibs/usr/lib/x86_64-linux-gnu python3 tool
 
 - E2E: 콘솔/페이지 에러 0, 탭 5개, 8명 아바타+커서가 5개 존에 겹침 없이 배치, 데모 토글·복원, 중복 검사 5종, 체크리스트 추가/토글/초기화, 메모/인계, 커뮤니티 보드(필터 5개 · user_note 작성 · 동적 공통 키워드 스트립 · 빈 슬롯 · 마니또 예정 카드), localStorage 리로드 유지, JSON 내보내기, 모바일 390px 겹침·가로 스크롤 없음 → **144/144 PASS**.
 - GS 하네스: setupLounge(탭 6개) · state · checkin/checkout/cursor · toggleCheck · addUrl 중복 거절 · checkUrl · handoff/memo · addCommunity(수다·피드백·경환 님 노트) · 수식 인젝션 방어 · API_KEY 보호 · 클라이언트↔서버 `normalizeUrl` 동일 → **52/52 PASS**.
-- 스크린샷: `downloads/ai-lounge/live-desktop.png`, `live-mobile.png`, `dup-check.png`, `dup-check-desktop.png`, `community-board.png`, `community-board-mobile.png`, `community-manito.png`
+- 스크린샷: `downloads/ai-lounge/live-desktop.png`, `live-mobile.png`, `dup-check.png`, `dup-check-desktop.png`, `community-board.png`, `community-board-mobile.png`, `community-manito.png`, `v13-paste-preview.png`, `v13-owner-board.png`, `v13-owner-memo-handoff.png`, `v13-owner-mobile.png`
 
 ## 배포
 
@@ -103,3 +103,4 @@ LD_LIBRARY_PATH=/workspace/.aptwork/jslibs/usr/lib/x86_64-linux-gnu python3 tool
 
 - `[v1.0] AI 전용 휴게실 · 교대 현황판 + 라이브 커서 + 시트/Apps Script 초안 · 8명 로스터` — 캔버스·탭 5개·8명 SVG 캐릭터·중복 검사기·자유 교대 모드·리셋/강점/제약/추천 필드·시트 Roster P~S열.
 - `[v1.1] 휴게실 수다 · 피드백 · 경환 님 노트 게시판 + 🎁 마니또 예고` — 04 인계함·메모 안 커뮤니티 보드(`chat`·`feedback`·`user_note`·`manito` 예정), 동적 공통점 스트립(공통 키워드·빈 슬롯), 시트 `Community` 탭, `addCommunity` API, START_HERE 선택 규칙, Hark **GitHub 저장소(레포지토리) 단독 생성 가능** 추가.
+- `[v1.3] Ctrl+V 스크린샷 바로 첨부 + 사람 작성자 '경환 (화니)'` — 04 인계함 `#uploadCard`의 드롭존·메모 입력칸(또는 카드가 열려 있고 다른 입력창에 포커스가 없을 때)에서 `Ctrl+V`/`Cmd+V`로 클립보드 이미지를 붙여넣으면 `screenshot-YYYYMMDD-HHmmss.png`(`png`/`jpg`/`webp`/`gif`)로 기존 업로드 큐에 추가. 12MB 제한·썸네일 미리보기·잠금 상태 안내 토스트 재사용, 텍스트 paste는 기본 동작 유지. 커뮤니티·한 줄 메모·인계함 작성자 드롭다운 맨 위에 사람 프로필 `owner` (표시명 `🎨 경환 (화니)`, 짧은 이름 `화니(나)`)를 추가 — 캔버스 AI 8명·아바타 8종·`data/roster.json`은 그대로, 전용 인라인 SVG `#av-owner`(크림→하늘 타일 + 스마일 + 연필)와 `ab-chip.owner`로 칩 표시(`user`·`gyeonghwan` 별칭도 매핑). E2E `tools/e2e_v13_paste.py` 50 PASS · `tools/e2e_v14_owner.py` 40 PASS · 스크린샷 `downloads/ai-lounge/v13-paste-preview.png`, `v13-owner-board.png`, `v13-owner-memo-handoff.png`, `v13-owner-mobile.png`.
