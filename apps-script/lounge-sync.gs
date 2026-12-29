@@ -5,17 +5,21 @@
  *
  *  · GET  ?action=state                       → 전체 스냅샷 JSON (+ community)
  *  · GET  ?action=checkUrl&url=...&title=...   → URL/리소스명 중복 검사
- *  · GET  ?action=ping                        → 살아있는지 확인
+ *  · GET  ?action=ping                        → 살아있는지 확인 (version · uploadReady)
  *  · POST (JSON 본문) action:
  *      checkin · checkout · cursor · toggleCheck · addChecklist
  *      addUrl · addHandoff · addMemo · registerAgent · addCommunity
+ *      upload_file (v2) · addLinkMemo (v2)   ← 경환 님 메모 · 파일 첨부함
  *
  * 보안
- *  · 이 파일에는 비밀번호·토큰·시트 ID를 하드코딩하지 않습니다.
+ *  · 이 파일에는 비밀번호·토큰·시트 ID·드라이브 폴더 ID를 하드코딩하지 않습니다.
  *  · 시트 ID는 스크립트 속성 LOUNGE_SHEET_ID 또는 아래 SHEET_ID 에,
  *    (컨테이너 바인딩 시트면 비워 두면 현재 시트를 사용)
  *  · API 키(선택)는 스크립트 속성 LOUNGE_API_KEY 에만 저장합니다.
  *    속성이 비어 있으면 키 검사를 하지 않습니다.
+ *  · 업로드함 폴더 ID는 스크립트 속성 UPLOAD_FOLDER_ID 에만 저장합니다.
+ *    비어 있으면 upload_file 은 실패로 닫힙니다(fail closed).
+ *  · 업로드한 파일은 소유자 전용 비공개 폴더에만 저장하며 공유 설정을 바꾸지 않습니다.
  *  · 여러 AI가 동시에 쓸 수 있으므로 doPost 는 LockService 로 직렬화합니다.
  */
 
@@ -24,6 +28,9 @@ var TZ = 'Asia/Seoul';
 var PROP_SHEET_ID = 'LOUNGE_SHEET_ID';
 var PROP_API_KEY = 'LOUNGE_API_KEY';
 var PROP_SHIFT_NOTE = 'LOUNGE_SHIFT_NOTE';
+var PROP_UPLOAD_FOLDER = 'UPLOAD_FOLDER_ID';
+var MAX_UPLOAD_BYTES = 12 * 1024 * 1024; // 12MB 디코딩 기준 상한 (Apps Script 한도 안전 여유)
+var MAX_FILENAME_LEN = 120;
 
 var SHIFT_MODE = '자유 교대 (사용량 아끼는 가벼운 릴레이)';
 var DEFAULT_SHIFT_NOTE =
@@ -43,7 +50,7 @@ var HEADERS = {
   Checklist: ['id', 'title', 'zone', 'assignee', 'status', 'note', 'updatedAt'],
   SeenUrls: ['id', 'title', 'url', 'normalizedUrl', 'source', 'addedBy', 'date'],
   Handoffs: ['id', 'from', 'to', 'message', 'status', 'createdAt'],
-  Memos: ['id', 'author', 'text', 'createdAt'],
+  Memos: ['id', 'author', 'text', 'createdAt', 'kind', 'fileName', 'fileSize', 'fileUrl', 'fileId', 'mimeType', 'linkUrl', 'label'],
   Community: ['id', 'createdAt', 'author', 'category', 'sentimentOrTag', 'body', 'note']
 };
 
@@ -69,7 +76,7 @@ function doGet(e) {
   try {
     var p = (e && e.parameter) || {};
     var action = String(p.action || 'state');
-    if (action === 'ping') return json_({ ok: true, time: nowIso_(), service: 'ai-lounge' });
+    if (action === 'ping') return json_({ ok: true, time: nowIso_(), service: 'ai-lounge', version: 2, uploadReady: !!uploadFolderId_() });
     if (!checkKey_(p.apiKey)) return json_({ ok: false, error: 'API_KEY가 필요합니다. (apiKey 파라미터)' });
     if (action === 'state') return json_(buildState_());
     if (action === 'checkUrl') return json_(checkUrl_(p.url, p.title));
@@ -107,6 +114,8 @@ function doPost(e) {
         case 'addMemo': return json_(actAddMemo_(body));
         case 'addCommunity': return json_(actAddCommunity_(body));
         case 'registerAgent': return json_(actRegisterAgent_(body));
+        case 'upload_file': return json_(actUploadFile_(body));
+        case 'addLinkMemo': return json_(actAddLinkMemo_(body));
         default: return json_({ ok: false, error: '알 수 없는 action: ' + action });
       }
     } finally {
@@ -293,6 +302,134 @@ function actAddMemo_(b) {
   return { ok: true, memo: m };
 }
 
+/* ── v2: 경환 님 메모 · 파일 첨부함 ── */
+
+function uploadFolderId_() {
+  return String(PropertiesService.getScriptProperties().getProperty(PROP_UPLOAD_FOLDER) || '').trim();
+}
+
+function sanitizeFilename_(raw) {
+  var s = String(raw === undefined || raw === null ? '' : raw);
+  s = s.replace(/\\/g, '/');
+  s = s.split('/').pop() || '';
+  s = s.replace(/[\u0000-\u001F\u007F]/g, '')
+    .replace(/[<>:"|?*]/g, '')
+    .replace(/[\u200B-\u200D\uFEFF]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .replace(/^\.+/, '');
+  if (s.length > MAX_FILENAME_LEN) {
+    var dot = s.lastIndexOf('.');
+    var ext = (dot > 0 && s.length - dot <= 12) ? s.slice(dot) : '';
+    s = s.slice(0, MAX_FILENAME_LEN - ext.length) + ext;
+  }
+  return s.trim();
+}
+
+function safeLinkUrl_(raw) {
+  var s = String(raw === undefined || raw === null ? '' : raw).trim();
+  if (!/^https:\/\/[^\s"'<>]+$/i.test(s)) return '';
+  if (s.length > 1500) return '';
+  return s;
+}
+
+function linkHost_(url) {
+  var m = String(url || '').match(/^https:\/\/([^\/?#]+)/i);
+  return m ? m[1].toLowerCase().replace(/^www\./, '') : '';
+}
+
+function actUploadFile_(b) {
+  var folderId = uploadFolderId_();
+  if (!folderId) {
+    return { ok: false, error: '업로드함이 아직 설정되지 않았습니다. 스크립트 속성 UPLOAD_FOLDER_ID 를 추가해 주세요.' };
+  }
+  var fileName = sanitizeFilename_(b.filename);
+  if (!fileName) return { ok: false, error: 'filename 이 필요합니다.' };
+  var mimeType = String(b.mimeType || 'application/octet-stream').trim().toLowerCase();
+  if (!/^[a-z0-9.+-]+\/[a-z0-9.+-]+$/.test(mimeType)) mimeType = 'application/octet-stream';
+  var b64 = String(b.base64 || '').replace(/^data:[^,]*,/, '').replace(/\s+/g, '');
+  if (!b64) return { ok: false, error: 'base64 데이터가 필요합니다.' };
+  if (!/^[A-Za-z0-9+/]+={0,2}$/.test(b64)) return { ok: false, error: 'base64 형식이 올바르지 않습니다.' };
+  var pad = b64.charAt(b64.length - 1) === '=' ? (b64.charAt(b64.length - 2) === '=' ? 2 : 1) : 0;
+  var bytes = Math.floor(b64.length * 3 / 4) - pad;
+  if (bytes <= 0) return { ok: false, error: '빈 파일은 올릴 수 없습니다.' };
+  if (bytes > MAX_UPLOAD_BYTES) {
+    return { ok: false, error: '파일이 너무 큽니다. 12MB 이하만 올릴 수 있어요. (약 ' + Math.round(bytes / 1048576 * 10) / 10 + 'MB)' };
+  }
+  while (b64.length % 4 !== 0) b64 += '=';
+  var decoded;
+  try {
+    decoded = Utilities.base64Decode(b64);
+  } catch (errDecode) {
+    return { ok: false, error: 'base64 디코딩에 실패했습니다.' };
+  }
+  if (!decoded || decoded.length > MAX_UPLOAD_BYTES) {
+    return { ok: false, error: '파일이 너무 큽니다. 12MB 이하만 올릴 수 있어요.' };
+  }
+  var folder, file;
+  try {
+    folder = DriveApp.getFolderById(folderId);
+    file = folder.createFile(Utilities.newBlob(decoded, mimeType, fileName));
+  } catch (errDrive) {
+    return { ok: false, error: '업로드함에 파일을 저장하지 못했습니다. UPLOAD_FOLDER_ID 와 드라이브 권한을 확인해 주세요.' };
+  }
+  // 공유 설정은 바꾸지 않는다 — 소유자 전용 비공개 폴더 안에만 머문다.
+  try {
+    if (typeof file.getSharingAccess === 'function' && DriveApp.Access && DriveApp.Permission &&
+        file.getSharingAccess() !== DriveApp.Access.PRIVATE) {
+      file.setSharing(DriveApp.Access.PRIVATE, DriveApp.Permission.NONE);
+    }
+  } catch (ignoreShare) {}
+  var fileId = '';
+  try { fileId = file.getId(); } catch (ignoreId) {}
+  var url = '';
+  try { url = file.getUrl(); } catch (ignoreUrl) {}
+  if (!url && fileId) url = 'https://drive.google.com/file/d/' + fileId + '/view';
+  var note = clean_(b.note, 500);
+  var now = nowIso_();
+  var memoId = cleanId_(b.id) || newId_('m');
+  ensureHeader_(sheet_(TABS.memos), TABS.memos);
+  var memo = appendObj_(TABS.memos, {
+    id: memoId,
+    author: cleanId_(b.author) || 'user',
+    text: note || ('📎 ' + fileName),
+    createdAt: now,
+    kind: 'user_upload',
+    fileName: fileName,
+    fileSize: decoded.length,
+    fileUrl: url,
+    fileId: fileId,
+    mimeType: mimeType,
+    linkUrl: '',
+    label: ''
+  });
+  return { ok: true, fileId: fileId, fileName: fileName, bytes: decoded.length, url: url, memoId: memoId, memo: memoOut_(memo) };
+}
+
+function actAddLinkMemo_(b) {
+  var linkUrl = safeLinkUrl_(b.linkUrl !== undefined ? b.linkUrl : b.url);
+  if (!linkUrl) return { ok: false, error: 'https:// 로 시작하는 링크만 남길 수 있습니다.' };
+  var label = clean_(b.label, 80) || linkHost_(linkUrl);
+  var note = clean_(b.note !== undefined ? b.note : b.text, 500);
+  var now = nowIso_();
+  ensureHeader_(sheet_(TABS.memos), TABS.memos);
+  var memo = appendObj_(TABS.memos, {
+    id: cleanId_(b.id) || newId_('m'),
+    author: cleanId_(b.author) || 'user',
+    text: note,
+    createdAt: now,
+    kind: 'link',
+    fileName: '',
+    fileSize: '',
+    fileUrl: '',
+    fileId: '',
+    mimeType: '',
+    linkUrl: linkUrl,
+    label: label
+  });
+  return { ok: true, memo: memoOut_(memo), memoId: memo.id };
+}
+
 function actAddCommunity_(b) {
   var category = String(b.category || '').trim();
   if (COMMUNITY_CATEGORIES.indexOf(category) < 0) {
@@ -386,14 +523,13 @@ function buildState_() {
   var handoffs = readObjects_(TABS.handoffs).map(function (h) {
     return { id: String(h.id), from: String(h['from']), to: String(h.to), message: String(h.message), status: String(h.status || 'open'), createdAt: String(h.createdAt) };
   });
-  var memos = readObjects_(TABS.memos).map(function (m) {
-    return { id: String(m.id), author: String(m.author), text: String(m.text), createdAt: String(m.createdAt) };
-  });
+  var memos = readObjects_(TABS.memos).map(memoOut_);
   var community = readObjects_(TABS.community).map(communityOut_);
   var props = PropertiesService.getScriptProperties();
   return {
     ok: true,
     version: 2,
+    uploadReady: !!uploadFolderId_(),
     mode: SHIFT_MODE,
     updatedAt: nowIso_(),
     shiftMode: SHIFT_MODE,
@@ -622,6 +758,26 @@ function checklistOut_(c) {
     status: String(c.status || 'todo'),
     note: String(c.note || ''),
     updatedAt: String(c.updatedAt || '')
+  };
+}
+
+function memoOut_(m) {
+  var kind = String(m.kind || '');
+  if (kind !== 'user_upload' && kind !== 'link') kind = '';
+  var sizeNum = Number(m.fileSize);
+  return {
+    id: String(m.id),
+    author: String(m.author || ''),
+    text: String(m.text || ''),
+    createdAt: String(m.createdAt || ''),
+    kind: kind,
+    fileName: String(m.fileName || ''),
+    fileSize: isFinite(sizeNum) && sizeNum > 0 ? sizeNum : 0,
+    fileUrl: String(m.fileUrl || ''),
+    fileId: String(m.fileId || ''),
+    mimeType: String(m.mimeType || ''),
+    linkUrl: String(m.linkUrl || ''),
+    label: String(m.label || '')
   };
 }
 

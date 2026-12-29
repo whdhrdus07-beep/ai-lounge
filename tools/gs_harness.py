@@ -59,12 +59,40 @@ HARNESS_JS = r"""
     getSheets() { return Object.keys(sheets).map(k => sheets[k]); }
   };
   let props = {};
+  // v2: DriveApp 업로드함 목 + base64 유틸
+  const driveState = { files: [], sharingCalls: [], folders: { 'folder_test_123': true } };
+  let fileSeq = 0;
+  function makeDriveFile(blob) {
+    fileSeq++;
+    return {
+      id: 'file_test_' + fileSeq, name: blob.name, mimeType: blob.contentType, bytes: blob.bytes,
+      getId() { return this.id; },
+      getUrl() { return 'https://drive.google.com/file/d/' + this.id + '/view'; },
+      getSharingAccess() { return 'PRIVATE'; },
+      setSharing(a, p) { driveState.sharingCalls.push([a, p]); }
+    };
+  }
   const mocks = {
+    DriveApp: {
+      Access: { PRIVATE: 'PRIVATE', ANYONE: 'ANYONE', ANYONE_WITH_LINK: 'ANYONE_WITH_LINK' },
+      Permission: { NONE: 'NONE', VIEW: 'VIEW', EDIT: 'EDIT' },
+      getFolderById(id) {
+        if (!driveState.folders[id]) throw new Error('Folder not found: ' + id);
+        return { id: id, createFile(blob) { const f = makeDriveFile(blob); driveState.files.push(f); return f; } };
+      }
+    },
     SpreadsheetApp: { openById() { return ss; }, getActiveSpreadsheet() { return ss; } },
     PropertiesService: { getScriptProperties() { return { getProperty(k) { return Object.prototype.hasOwnProperty.call(props, k) ? props[k] : null; }, setProperty(k, v) { props[k] = String(v); } }; } },
     LockService: { getScriptLock() { return { tryLock() { return true; }, releaseLock() {} }; } },
     ContentService: { MimeType: { JSON: 'application/json' }, createTextOutput(t) { return { _t: t, setMimeType() { return this; }, getContent() { return this._t; } }; } },
     Utilities: {
+      base64Decode(s) {
+        const bin = atob(String(s));
+        const out = new Array(bin.length);
+        for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+        return out;
+      },
+      newBlob(data, contentType, name) { return { bytes: data, contentType: contentType, name: name }; },
       formatDate(d, tz, fmt) {
         const kst = new Date(d.getTime() + 9 * 3600 * 1000);
         const p = n => String(n).padStart(2, '0');
@@ -79,9 +107,9 @@ HARNESS_JS = r"""
 
   let api;
   try {
-    const factory = new Function('SpreadsheetApp', 'PropertiesService', 'LockService', 'ContentService', 'Utilities',
-      gsCode + '\n;return { doGet: doGet, doPost: doPost, setupLounge: setupLounge, normalizeUrl_: normalizeUrl_, checkUrl_: checkUrl_, buildState_: buildState_ };');
-    api = factory(mocks.SpreadsheetApp, mocks.PropertiesService, mocks.LockService, mocks.ContentService, mocks.Utilities);
+    const factory = new Function('SpreadsheetApp', 'PropertiesService', 'LockService', 'ContentService', 'Utilities', 'DriveApp',
+      gsCode + '\n;return { doGet: doGet, doPost: doPost, setupLounge: setupLounge, normalizeUrl_: normalizeUrl_, checkUrl_: checkUrl_, buildState_: buildState_, sanitizeFilename_: sanitizeFilename_, safeLinkUrl_: safeLinkUrl_ };');
+    api = factory(mocks.SpreadsheetApp, mocks.PropertiesService, mocks.LockService, mocks.ContentService, mocks.Utilities, mocks.DriveApp);
   } catch (e) {
     check('GS 로드', false, String(e));
     return out;
@@ -212,6 +240,54 @@ HARNESS_JS = r"""
 
   // 11) 시트 행 수
   check('시트 행 수', sheets.Roster.rows.length === 3 && sheets.Checklist.rows.length === 2 && sheets.SeenUrls.rows.length === 2 && sheets.Handoffs.rows.length === 3 && sheets.Memos.rows.length >= 4 && sheets.Community.rows.length === 6, [sheets.Roster.rows.length, sheets.Checklist.rows.length, sheets.SeenUrls.rows.length, sheets.Handoffs.rows.length, sheets.Memos.rows.length, sheets.Community.rows.length].join('/'));
+
+  // ── 12) v2: 경환 님 파일 첨부함 (upload_file · addLinkMemo · ping) ──
+  const ping0 = get({ action: 'ping' });
+  check('v2 ping: version 2 · uploadReady false(폴더 미설정)', ping0.ok === true && ping0.version === 2 && ping0.uploadReady === false, JSON.stringify(ping0));
+  let up0 = post({ action: 'upload_file', apiKey: 'secret-k', filename: 'a.txt', base64: 'aGVsbG8=' });
+  check('v2 upload_file: UPLOAD_FOLDER_ID 없으면 fail closed', up0.ok === false && String(up0.error).indexOf('UPLOAD_FOLDER_ID') >= 0 && driveState.files.length === 0, JSON.stringify(up0));
+  props['UPLOAD_FOLDER_ID'] = 'folder_test_123';
+  const ping1 = get({ action: 'ping' });
+  check('v2 ping: uploadReady true(폴더 설정 후)', ping1.version === 2 && ping1.uploadReady === true, JSON.stringify(ping1));
+  let upNoKey = post({ action: 'upload_file', filename: 'a.txt', base64: 'aGVsbG8=' });
+  check('v2 upload_file: API_KEY 없으면 거부', upNoKey.ok === false && driveState.files.length === 0, JSON.stringify(upNoKey));
+  let upBadKey = post({ action: 'upload_file', apiKey: 'wrong', filename: 'a.txt', base64: 'aGVsbG8=' });
+  check('v2 upload_file: 틀린 API_KEY 거부', upBadKey.ok === false && driveState.files.length === 0, JSON.stringify(upBadKey));
+  let up1 = post({ action: 'upload_file', apiKey: 'secret-k', filename: '../드라이브 테스트.txt', mimeType: 'text/plain', base64: 'aGVsbG8gd29ybGQ=', note: '리뷰 초안 부탁' });
+  check('v2 upload_file: 정상 업로드 → fileId·fileName·bytes·url·memoId', up1.ok === true && up1.fileName === '드라이브 테스트.txt' && up1.bytes === 11 && /^file_test_/.test(up1.fileId) && up1.url === 'https://drive.google.com/file/d/' + up1.fileId + '/view' && /^m_/.test(up1.memoId), JSON.stringify(up1));
+  check('v2 upload_file: 비공개 유지(공유 호출 0회·PRIVATE)', driveState.files.length === 1 && driveState.sharingCalls.length === 0 && driveState.files[0].name === '드라이브 테스트.txt' && driveState.files[0].mimeType === 'text/plain' && driveState.files[0].bytes.length === 11, JSON.stringify(driveState.sharingCalls));
+  const upMemoRow = sheets.Memos.rows[sheets.Memos.rows.length - 1];
+  const mi = Object.fromEntries(sheets.Memos.rows[0].map((h, i) => [h, upMemoRow[i]]));
+  check('v2 upload_file: Memos 에 user_upload 기록(파일명·크기·링크·메모·작성자 user)', mi.kind === 'user_upload' && mi.fileName === '드라이브 테스트.txt' && String(mi.fileSize) === '11' && mi.fileUrl === up1.url && mi.fileId === up1.fileId && mi.text === '리뷰 초안 부탁' && mi.author === 'user' && mi.mimeType === 'text/plain' && /^m_/.test(mi.id), JSON.stringify(mi));
+  check('v2 Memos 헤더 12열 확장', sheets.Memos.rows[0].join(',') === 'id,author,text,createdAt,kind,fileName,fileSize,fileUrl,fileId,mimeType,linkUrl,label', sheets.Memos.rows[0].join(','));
+  let up2 = post({ action: 'upload_file', apiKey: 'secret-k', filename: '메모만.txt', base64: 'aGVsbG8=', author: 'hwani' });
+  check('v2 upload_file: 메모 없으면 기본 텍스트·mime 기본값·author 지정', up2.ok === true && up2.memo.mimeType === 'application/octet-stream' && up2.memo.author === 'hwani' && up2.memo.text.indexOf('메모만.txt') >= 0, JSON.stringify(up2.memo));
+  const big = 'A'.repeat(Math.ceil((12 * 1024 * 1024 + 1) / 3) * 4);
+  let upBig = post({ action: 'upload_file', apiKey: 'secret-k', filename: 'big.bin', base64: big });
+  check('v2 upload_file: 12MB 초과 거부', upBig.ok === false && String(upBig.error).indexOf('너무 큽니다') >= 0 && driveState.files.length === 2, JSON.stringify(upBig));
+  let upBad = post({ action: 'upload_file', apiKey: 'secret-k', filename: 'bad.bin', base64: '!!!not-base64!!!' });
+  check('v2 upload_file: 잘못된 base64 거부', upBad.ok === false && driveState.files.length === 2, JSON.stringify(upBad));
+  let upNoName = post({ action: 'upload_file', apiKey: 'secret-k', filename: '   ', base64: 'aGVsbG8=' });
+  check('v2 upload_file: 빈 filename 거부', upNoName.ok === false && driveState.files.length === 2, JSON.stringify(upNoName));
+  const longName = '가'.repeat(150) + '.zip';
+  const upLong = post({ action: 'upload_file', apiKey: 'secret-k', filename: longName, base64: 'aGVsbG8=' });
+  check('v2 upload_file: 파일명 120자 제한 + 확장자 유지', upLong.ok === true && upLong.fileName.length <= 120 && /\.zip$/.test(upLong.fileName), upLong.fileName.length + ' / ' + (upLong.fileName || '').slice(-8));
+  check('v2 sanitizeFilename_: 경로·특수문자 제거', api.sanitizeFilename_('C:\\temp\\..\\a<b>c:d|*.png') === 'abcd.png' && api.sanitizeFilename_('../..') === '', api.sanitizeFilename_('C:\\temp\\..\\a<b>c:d|*.png'));
+  check('v2 safeLinkUrl_: https 만 허용', api.safeLinkUrl_('https://www.dropbox.com/s/abc?dl=0') === 'https://www.dropbox.com/s/abc?dl=0' && api.safeLinkUrl_('http://example.com') === '' && api.safeLinkUrl_('javascript:alert(1)') === '', api.safeLinkUrl_('http://example.com'));
+  let lmNoKey = post({ action: 'addLinkMemo', linkUrl: 'https://www.dropbox.com/s/abc', label: '영상' });
+  check('v2 addLinkMemo: API_KEY 없으면 거부', lmNoKey.ok === false);
+  let lmBad = post({ action: 'addLinkMemo', apiKey: 'secret-k', linkUrl: 'http://www.dropbox.com/s/abc' });
+  check('v2 addLinkMemo: http 링크 거부', lmBad.ok === false && driveState.files.length === 3, JSON.stringify(lmBad));
+  let lmJs = post({ action: 'addLinkMemo', apiKey: 'secret-k', linkUrl: 'javascript:alert(1)' });
+  check('v2 addLinkMemo: javascript 링크 거부', lmJs.ok === false);
+  let lm1 = post({ action: 'addLinkMemo', apiKey: 'secret-k', linkUrl: 'https://www.dropbox.com/s/abc?dl=0', label: '백룸 원본', note: '다운로드 만료 1/5 <script>' });
+  check('v2 addLinkMemo: 정상 링크 메모(kind link·라벨·메모 정제)', lm1.ok === true && lm1.memo.kind === 'link' && lm1.memo.label === '백룸 원본' && lm1.memo.linkUrl === 'https://www.dropbox.com/s/abc?dl=0' && lm1.memo.author === 'user' && lm1.memo.text.indexOf('<') < 0 && /^m_/.test(lm1.memo.id), JSON.stringify(lm1.memo));
+  let lm2 = post({ action: 'addLinkMemo', apiKey: 'secret-k', linkUrl: 'https://example.com/very/long' });
+  check('v2 addLinkMemo: 라벨 없으면 호스트 이름 사용', lm2.ok === true && lm2.memo.label === 'example.com', JSON.stringify(lm2.memo && lm2.memo.label));
+  const sV2 = get({ action: 'state', apiKey: 'secret-k' });
+  const upInState = sV2.memos.filter(x => x.id === up1.memoId)[0];
+  check('v2 state: 업로드 메모 kind·fileName·fileSize·fileUrl·note 포함 + uploadReady true', sV2.version === 2 && sV2.uploadReady === true && !!upInState && upInState.kind === 'user_upload' && upInState.fileName === '드라이브 테스트.txt' && upInState.fileSize === 11 && upInState.fileUrl === up1.url && upInState.text === '리뷰 초안 부탁', JSON.stringify(upInState));
+  check('v2 state: 일반 메모는 kind 빈 문자열 유지(하위 호환)', sV2.memos.filter(x => x.id === 'm_test1')[0].kind === '', JSON.stringify(sV2.memos.filter(x => x.id === 'm_test1')[0]));
 
   return out;
 }
