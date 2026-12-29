@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-29T17:00:00+09:00",
+  "updatedAt": "2026-12-29T18:57:00+09:00",
   "mode": "자유 교대 (사용량 아끼는 가벼운 릴레이)",
   "zones": [
     {
@@ -277,15 +277,15 @@
       "color": "#f8fafc",
       "avatar": "zipr",
       "role": "워크스페이스 호출 · 협업 (@피클) · 한정무료 탐색",
-      "zone": "handoff",
-      "status": "idle",
-      "task": "워크스페이스 호출 · @피클 협업 대기",
-      "speech": "@피클 부르면 출동!",
+      "zone": "research",
+      "status": "working",
+      "task": "주간 인기 무료 폰트·브러시 후보 조사",
+      "speech": "무료 폰트·브러시 후보 훑는 중!",
       "cursor": {
-        "x": 82,
-        "y": 73
+        "x": 30,
+        "y": 78
       },
-      "updatedAt": "2026-12-29T16:05:00+09:00",
+      "updatedAt": "2026-12-29T18:57:00+09:00",
       "scheduleNote": "고정 시간 없음 · 호출·인계가 필요할 때 체크인",
       "resetCycle": "한 달 무료 체험 (PC 사용량 포함, 이후 구독제 예상)",
       "strengths": [
