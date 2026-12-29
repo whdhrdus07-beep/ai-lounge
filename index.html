@@ -194,20 +194,38 @@ h1,h2,h3,p{margin:0}
 .agent-layer{position:absolute; inset:0; z-index:5}
 .agent{position:absolute; width:0; height:0; z-index:5; cursor:pointer; transition:left .9s cubic-bezier(.22,1,.36,1), top .9s cubic-bezier(.22,1,.36,1)}
 .agent.selected{z-index:9}
-.agent .avatar{
+.agent .avatar, .owner-peer .avatar{
   position:absolute; left:0; top:0; width:46px; height:46px; border-radius:15px; overflow:hidden;
   transform:translate(-50%,-50%); background:#f8fafc; border:2px solid rgba(255,255,255,.9);
   box-shadow:0 0 0 2px var(--ac), 0 12px 24px -12px rgba(0,0,0,.95);
   transition:transform .2s ease, box-shadow .2s ease; display:block;
 }
-.agent .avatar svg{width:100%; height:100%; display:block}
-.agent:hover .avatar{transform:translate(-50%,-50%) scale(1.08)}
-.agent.selected .avatar{
+.agent .avatar svg, .owner-peer .avatar svg{width:100%; height:100%; display:block; pointer-events:none}
+.agent:hover .avatar, .owner-peer:hover .avatar{transform:translate(-50%,-50%) scale(1.08)}
+.agent.selected .avatar, .owner-peer.selected .avatar{
   transform:translate(-50%,-50%) scale(1.14);
   box-shadow:0 0 0 3px var(--ac), 0 0 28px -4px var(--ac), 0 14px 26px -10px rgba(0,0,0,.95);
 }
 .agent:focus-visible{outline:none}
 .agent:focus-visible .avatar{box-shadow:0 0 0 3px #fff, 0 0 0 5px var(--ac)}
+/* 사람 동료 '화니(나)' — 캔버스에서 끌어서 자유 이동 (AI 8명 .agent 와 별개) */
+.owner-peer{
+  position:absolute; width:0; height:0; z-index:8; cursor:grab; touch-action:none;
+  -webkit-user-select:none; user-select:none; -webkit-touch-callout:none;
+  transition:left .9s cubic-bezier(.22,1,.36,1), top .9s cubic-bezier(.22,1,.36,1);
+}
+.owner-peer, .owner-peer *{touch-action:none}
+.owner-peer .avatar{cursor:inherit; touch-action:none}
+.owner-peer .cursor-name{cursor:inherit}
+.owner-peer.selected{z-index:10}
+.owner-peer.dragging{transition:none; cursor:grabbing; z-index:12}
+.owner-peer.dragging .avatar, .owner-peer.dragging:hover .avatar{
+  cursor:grabbing; transform:translate(-50%,-50%) scale(1.22);
+  box-shadow:0 0 0 3px var(--ac), 0 0 36px 0 rgba(253,230,138,.6), 0 20px 32px -10px rgba(0,0,0,.95);
+}
+.owner-peer:focus-visible{outline:none}
+.owner-peer:focus-visible .avatar{box-shadow:0 0 0 3px #fff, 0 0 0 5px var(--ac)}
+body.owner-dragging, body.owner-dragging *{cursor:grabbing !important; -webkit-user-select:none !important; user-select:none !important}
 .speech{
   position:absolute; left:0; bottom:29px; transform:translateX(-50%); max-width:170px;
   padding:5px 10px; border-radius:999px; background:rgba(8,14,26,.94); border:1px solid var(--line);
@@ -233,7 +251,7 @@ h1,h2,h3,p{margin:0}
   font-size:11px; font-weight:900; letter-spacing:.01em; border:1px solid rgba(255,255,255,.6);
 }
 .cursor.light-ink .cursor-name{color:#0b1020}
-.agent.selected .cursor-name{box-shadow:0 0 0 2px rgba(255,255,255,.35)}
+.agent.selected .cursor-name, .owner-peer.selected .cursor-name{box-shadow:0 0 0 2px rgba(255,255,255,.35)}
 
 /* ── 선택 에이전트 상세 카드 ── */
 .detail-card{margin-top:14px}
@@ -261,6 +279,20 @@ h1,h2,h3,p{margin:0}
 .dc-controls label{display:flex; flex-direction:column; gap:4px; font-size:10.5px; font-weight:800; color:var(--muted); min-width:110px}
 .dc-controls label.grow{flex:1 1 220px; min-width:0}
 .dc-btns{display:flex; gap:6px; flex-wrap:wrap}
+/* ── 화니(나) 사람 동료 미니 카드 (클릭 시) ── */
+.owner-detail{border-color:rgba(253,230,138,.45); background:linear-gradient(135deg, rgba(254,243,199,.07), rgba(224,242,254,.05)), var(--card)}
+.od-top{display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap}
+.od-av{width:46px; height:46px; border-radius:14px; box-shadow:0 0 0 2px rgba(253,230,138,.6); border-color:rgba(253,230,138,.6)}
+.od-me{font-size:10.5px; font-weight:850; color:#fde68a; background:rgba(253,230,138,.12); border:1px solid rgba(253,230,138,.35); border-radius:999px; padding:2px 8px; white-space:nowrap}
+.od-grid{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:9px; margin-top:12px}
+.od-cell{background:var(--card-2); border:1px solid var(--line-soft); border-radius:12px; padding:9px 11px; min-width:0}
+.od-cell > label{display:block; font-size:10px; font-weight:800; letter-spacing:.06em; color:var(--muted); margin-bottom:5px}
+.od-cell .val{font-size:12.5px; font-weight:800; color:var(--text); word-break:break-word}
+.wrap .od-speech-form{display:flex; gap:6px; align-items:center}
+.wrap .od-speech-form input[type=text]{flex:1 1 120px; width:auto; min-width:0; padding:7px 9px; font-size:12px; border-radius:10px}
+.wrap .od-speech-form input[type=text]:focus{border-color:rgba(253,230,138,.7); box-shadow:0 0 0 3px rgba(253,230,138,.16)}
+.od-status{display:flex; gap:5px; flex-wrap:wrap}
+.od-tip{font-size:11px; color:var(--muted); margin-top:8px}
 
 /* ── 상태 pill ── */
 .pill{display:inline-flex; align-items:center; gap:5px; padding:2px 8px; border-radius:999px; font-size:10.5px; font-weight:800; border:1px solid transparent; white-space:nowrap; vertical-align:middle; line-height:1.5}
@@ -519,11 +551,13 @@ h1,h2,h3,p{margin:0}
   .zone-head b{font-size:9px; padding:2px 6px; border-radius:8px}
   .zone-head .zsub{display:none}
   .zone-head .zc{display:none}
-  .agent .avatar{width:38px; height:38px; border-radius:12px}
+  .agent .avatar, .owner-peer .avatar{width:38px; height:38px; border-radius:12px}
   .speech{display:none}
-  .agent.selected .speech{display:block; max-width:132px; font-size:10px; bottom:25px; padding:3px 8px}
-  .agent.selected .speech.edge-l{left:-12px; transform:none}
-  .agent.selected .speech.edge-r{left:auto; right:-12px; transform:none}
+  .agent.selected .speech, .owner-peer.selected .speech{display:block; max-width:132px; font-size:10px; bottom:25px; padding:3px 8px}
+  .agent.selected .speech.edge-l, .owner-peer.selected .speech.edge-l{left:-12px; transform:none}
+  .agent.selected .speech.edge-r, .owner-peer.selected .speech.edge-r{left:auto; right:-12px; transform:none}
+  .od-grid{grid-template-columns:1fr}
+  .od-av{width:40px; height:40px; border-radius:12px}
   .cursor{left:11px; top:10px}
   .cursor-arrow{width:13px; height:13px}
   .cursor-name{font-size:9px; padding:1px 6px}
@@ -733,6 +767,7 @@ h1,h2,h3,p{margin:0}
             <span class="pill idle">대기</span>
             <span class="pill done">완료</span>
             <span>· 에이전트를 누르면 상세 카드가 열려</span>
+            <span>· 🎨 화니(나)는 끌어서 어디든 이동!</span>
           </div>
         </div>
         <div class="demo-banner" id="demoBanner" hidden>🧪 데모 시뮬레이션 — 실제 에이전트 활동이 아닙니다. 끄면 원래 상태로 돌아갑니다.</div>
@@ -753,8 +788,16 @@ h1,h2,h3,p{margin:0}
             <div class="zone-head"><b>📮 인계함</b><span class="zsub">인계 · 체크아웃</span><span class="zc" data-count>0명</span></div>
           </div>
           <div class="agent-layer" id="agentLayer"></div>
+          <!-- 사람 동료 '화니(나)' — AI 8명과 별개로 캔버스에만 표시, 끌어서 자유 이동 -->
+          <div class="owner-peer" id="ownerPeer" role="button" tabindex="0" aria-label="경환 (화니) · 화니(나) · 사람 동료">
+            <div class="speech st-idle"></div>
+            <div class="avatar" aria-hidden="true"><svg class="av-svg" viewBox="0 0 64 64"><use href="#av-owner"></use></svg></div>
+            <div class="cursor"><svg class="cursor-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2l16 8.6-7.3 1.5L9.6 20z"></path></svg><span class="cursor-name">화니(나)</span></div>
+          </div>
         </div>
       </div>
+
+      <section class="card detail-card owner-detail" id="ownerDetail" aria-live="polite" hidden></section>
 
       <section class="card detail-card" id="detailCard" aria-live="polite"></section>
 
@@ -1041,6 +1084,20 @@ var AVATARS = ['pickle','momo','muse','instinct','hark','bird','manus','zipr'];
 var OWNER_ID = 'owner';
 var OWNER_ALIASES = ['owner','user','gyeonghwan','kimgyeonghwan','gyeonghwan15','hwani_user','hwaniuser'];
 var OWNER = { id:'owner', name:'경환 (화니)', shortName:'화니(나)', emoji:'🎨', color:'#fde68a', avatar:'owner', role:'운영자 · 사람 (경환 님)' };
+/* 사람 동료 '화니(나)' 캔버스 위치 — state.agents(AI 8명)와 별개로 localStorage에 저장 */
+var LS_OWNER = 'ail.owner.v1';
+var OWNER_ZONE_IDS = ['sofa','radar','research','build','handoff'];
+/* 구역 영역(캔버스 %) — .zone CSS(left/top/width/height)와 같은 값. 드롭 좌표로 구역을 판별할 때 사용 */
+var OWNER_ZONE_RECTS = {
+  sofa:     { x1:1.5,  x2:48,   y1:2,  y2:48 },
+  radar:    { x1:52,   x2:98.5, y1:2,  y2:48 },
+  research: { x1:1.5,  x2:32,   y1:51, y2:98 },
+  build:    { x1:33.5, x2:64,   y1:51, y2:98 },
+  handoff:  { x1:65.5, x2:98.5, y1:51, y2:98 }
+};
+var OWNER_CLAMP = { min:2, max:98 };
+var OWNER_STATUSES = ['idle','working','done'];
+var OWNER_DEFAULT = { cursor:{ x:12, y:34 }, zone:'sofa', speech:'☕ 소파에서 쉬는 중', status:'idle' };
 var DROP_PARAMS = ['fbclid','gclid','igshid','ref','ref_src','mc_cid','mc_eid','yclid'];
 /* 캔버스 백분율 좌표(좌·상 0~100) — 구역별 빈 자리 슬롯 */
 var ZONE_SLOTS = {
@@ -1061,7 +1118,8 @@ var DEFAULT_ZONES = [
 /* ───────────────────────── 상태 ───────────────────────── */
 var state = null;
 var settings = { webAppUrl:'', apiKey:'' };
-var ui = { selected:'hwani', tab:'live', chkFilter:'all', commFilter:'all', live:false, lastSyncAt:'' };
+var ui = { selected:'hwani', tab:'live', chkFilter:'all', commFilter:'all', live:false, lastSyncAt:'', ownerOpen:false };
+var ownerState = null, ownerDrag = null, ownerFirstRender = true;
 var demo = false, demoTimer = null, demoSnapshot = null;
 var dupTimer = null, toastTimer = null, resetArmTimer = null, lastPushErr = 0;
 var MAX_UPLOAD_BYTES = 12 * 1024 * 1024;
@@ -1378,6 +1436,174 @@ function renderAgentsLayer(){
     zn.classList.toggle('has-working', list.some(function(a){ return a.status === 'working'; }));
   });
 }
+
+/* ───────────────────────── 화니(나) 사람 동료 — 캔버스 드래그 이동 ───────────────────────── */
+function ownerClamp(v){ return Math.max(OWNER_CLAMP.min, Math.min(OWNER_CLAMP.max, v)); }
+/* 구역 이름 뒤 조사 — '인계함'만 받침이 있어 '으로' (소파·레이더·데스크·배포실은 '로') */
+function ownerZoneMoveSuffix(zoneId){ return zoneId === 'handoff' ? '으로' : '로'; }
+function ownerZoneAt(x, y){
+  var best = OWNER_ZONE_IDS[0], bestD = Infinity;
+  for(var i=0;i<OWNER_ZONE_IDS.length;i++){
+    var id = OWNER_ZONE_IDS[i], r = OWNER_ZONE_RECTS[id];
+    var dx = x < r.x1 ? r.x1 - x : (x > r.x2 ? x - r.x2 : 0);
+    var dy = y < r.y1 ? r.y1 - y : (y > r.y2 ? y - r.y2 : 0);
+    var d = Math.sqrt(dx*dx + dy*dy);
+    if(d < bestD - 0.0001){ bestD = d; best = id; }
+  }
+  return best;
+}
+function loadOwner(){
+  var o = null;
+  try { o = JSON.parse(localStorage.getItem(LS_OWNER) || 'null'); } catch(e){}
+  if(!o || typeof o !== 'object') o = {};
+  var c = (o.cursor && typeof o.cursor === 'object') ? o.cursor : {};
+  var x = Number(c.x), y = Number(c.y);
+  if(!isFinite(x)) x = OWNER_DEFAULT.cursor.x;
+  if(!isFinite(y)) y = OWNER_DEFAULT.cursor.y;
+  x = ownerClamp(x); y = ownerClamp(y);
+  var zone = OWNER_ZONE_IDS.indexOf(o.zone) >= 0 ? o.zone : ownerZoneAt(x, y);
+  var speech = (typeof o.speech === 'string') ? o.speech.replace(/[\r\n]+/g, ' ').trim().slice(0, 40) : '';
+  ownerState = {
+    cursor: { x: x, y: y }, zone: zone,
+    speech: speech || OWNER_DEFAULT.speech,
+    status: OWNER_STATUSES.indexOf(o.status) >= 0 ? o.status : OWNER_DEFAULT.status,
+    updatedAt: String(o.updatedAt || '')
+  };
+}
+function saveOwner(){ try { localStorage.setItem(LS_OWNER, JSON.stringify(ownerState)); } catch(e){} }
+function ownerSpeechText(){
+  return String((ownerState && ownerState.speech) || '').trim() || STATUS_LABEL[ownerState.status] || OWNER.shortName;
+}
+function placeOwnerEl(){
+  var el = $('ownerPeer'); if(!el || !ownerState) return;
+  el.style.left = ownerState.cursor.x + '%';
+  el.style.top = ownerState.cursor.y + '%';
+  var sp = el.querySelector('.speech');
+  sp.textContent = ownerSpeechText();
+  sp.className = 'speech st-' + ownerState.status + (ownerState.cursor.x < 32 ? ' edge-l' : (ownerState.cursor.x > 68 ? ' edge-r' : ''));
+}
+function renderOwnerPeer(){
+  var el = $('ownerPeer'); if(!el || !ownerState) return;
+  var first = ownerFirstRender;
+  if(first) el.style.transition = 'none';
+  el.style.setProperty('--ac', OWNER.color);
+  el.classList.toggle('selected', !!ui.ownerOpen);
+  el.classList.toggle('dragging', !!(ownerDrag && ownerDrag.moved));
+  el.dataset.status = ownerState.status;
+  el.dataset.zone = ownerState.zone;
+  el.setAttribute('aria-label', OWNER.name + ' · ' + (STATUS_LABEL[ownerState.status] || ownerState.status) + ' · ' + zoneById(ownerState.zone).name + ' · ' + OWNER.shortName + ' · 끌어서 이동');
+  el.title = OWNER.name + ' — 끌어서 휴게실 어디든 이동! (클릭하면 말풍선·상태 변경)';
+  var cur = el.querySelector('.cursor');
+  cur.classList.toggle('light-ink', isLight(OWNER.color));
+  cur.querySelector('.cursor-name').textContent = OWNER.shortName;
+  placeOwnerEl();
+  if(first){ void el.offsetWidth; el.style.transition = ''; ownerFirstRender = false; }
+}
+function renderOwnerDetail(){
+  var box = $('ownerDetail'); if(!box) return;
+  box.hidden = !ui.ownerOpen;
+  var dc = $('detailCard'); if(dc) dc.hidden = !!ui.ownerOpen;
+  if(!ui.ownerOpen){ box.innerHTML = ''; return; }
+  var z = zoneById(ownerState.zone), st = ownerState.status;
+  box.innerHTML =
+    '<div class="od-top">' +
+      '<div class="dc-id">' +
+        '<div class="dc-av od-av" style="--ac:' + esc(OWNER.color) + '"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#av-owner"></use></svg></div>' +
+        '<div><div class="dc-name">' + esc(OWNER.name) + ' <span class="pill ' + esc(st) + '">' + esc(STATUS_LABEL[st] || st) + '</span> <span class="od-me">🎨 ' + esc(OWNER.shortName) + '</span></div>' +
+        '<div class="dc-role">사람 동료 · 아바타를 끌어서 캔버스 어디든 이동할 수 있어</div></div>' +
+      '</div>' +
+      '<button class="btn sm" id="odClose" type="button">닫기</button>' +
+    '</div>' +
+    '<div class="od-grid">' +
+      '<div class="od-cell"><label>📍 현재 구역</label><div class="val" id="odZoneVal">' + esc(z.name) + '</div></div>' +
+      '<div class="od-cell"><label>💬 한 줄 말풍선</label>' +
+        '<form class="od-speech-form" id="odSpeechForm" autocomplete="off"><input id="odSpeech" type="text" maxlength="40" value="' + esc(ownerState.speech) + '" placeholder="캔버스 위 말풍선 한 줄 (예: ☕ 커피 한 모금)" aria-label="한 줄 말풍선"><button class="btn primary sm" type="submit">적용</button></form>' +
+      '</div>' +
+      '<div class="od-cell"><label>🎨 상태</label><div class="od-status">' +
+        OWNER_STATUSES.map(function(s){ return '<button class="sbtn ' + (st === s ? 'on ' : '') + s + '" type="button" data-od-status="' + s + '">' + esc(STATUS_LABEL[s]) + '</button>'; }).join('') +
+      '</div></div>' +
+    '</div>' +
+    '<div class="od-tip">💡 말풍선에 입력하는 즉시 캔버스 위 말풍선이 바뀌고, 끌어다 놓으면 그 자리 구역으로 자동 저장돼.</div>';
+}
+function openOwnerDetail(){
+  ui.ownerOpen = true;
+  renderOwnerPeer(); renderOwnerDetail();
+}
+function closeOwnerDetail(){
+  if(!ui.ownerOpen) return;
+  ui.ownerOpen = false;
+  renderOwnerPeer(); renderOwnerDetail();
+}
+function setOwnerStatus(st){
+  if(OWNER_STATUSES.indexOf(st) < 0 || !ownerState) return;
+  ownerState.status = st; ownerState.updatedAt = nowIso();
+  saveOwner(); renderOwnerPeer(); renderOwnerDetail();
+  toast('🎨 ' + OWNER.shortName + ' · ' + STATUS_LABEL[st] + ' 상태로 바꿨어!', 1800);
+}
+function setOwnerSpeech(raw, silent){
+  if(!ownerState) return;
+  var txt = String(raw === undefined || raw === null ? '' : raw).replace(/[\r\n]+/g, ' ').slice(0, 40);
+  ownerState.speech = txt; ownerState.updatedAt = nowIso();
+  saveOwner(); placeOwnerEl();
+  if(!silent) toast(txt.trim() ? '💬 말풍선을 바꿨어!' : '💬 말풍선을 비웠어 — 상태 글씨로 보여줄게');
+}
+function pushOwnerCursor(){
+  if(!apiBase() || !ownerState) return;
+  /* lounge-sync.gs 에 owner 로스터 행이 없으면 서버가 거절하지만, quiet 로 조용히 넘기고 로컬 위치는 그대로 유지 */
+  pushAction({ action:'cursor', id: OWNER_ID, cursor: ownerState.cursor, zone: ownerState.zone }, { quiet:true });
+}
+function onOwnerPointerDown(e){
+  if(e.pointerType === 'mouse' && e.button !== 0) return;
+  if(ownerDrag || !ownerState) return;
+  var el = $('ownerPeer'), canvas = $('loungeCanvas');
+  var rect = canvas.getBoundingClientRect();
+  if(!rect.width || !rect.height) return;
+  ownerDrag = { id: e.pointerId, rect: rect, sx: e.clientX, sy: e.clientY, cx: ownerState.cursor.x, cy: ownerState.cursor.y, moved: false };
+  try { el.setPointerCapture(e.pointerId); } catch(err){}
+  window.addEventListener('pointermove', onOwnerPointerMove, { passive:false });
+  window.addEventListener('pointerup', onOwnerPointerUp);
+  window.addEventListener('pointercancel', onOwnerPointerCancel);
+  if(e.cancelable) e.preventDefault();
+}
+function onOwnerPointerMove(e){
+  if(!ownerDrag || (e.pointerId !== undefined && e.pointerId !== ownerDrag.id)) return;
+  var dx = e.clientX - ownerDrag.sx, dy = e.clientY - ownerDrag.sy;
+  if(!ownerDrag.moved){
+    if(Math.sqrt(dx*dx + dy*dy) < 5) return;
+    ownerDrag.moved = true;
+    $('ownerPeer').classList.add('dragging');
+    document.body.classList.add('owner-dragging');
+  }
+  var x = ownerClamp(ownerDrag.cx + (dx / ownerDrag.rect.width) * 100);
+  var y = ownerClamp(ownerDrag.cy + (dy / ownerDrag.rect.height) * 100);
+  ownerState.cursor = { x: x, y: y };
+  placeOwnerEl();
+  if(ui.ownerOpen){ var zv = $('odZoneVal'); if(zv) zv.textContent = zoneById(ownerZoneAt(x, y)).name; }
+  if(e.cancelable) e.preventDefault();
+}
+function endOwnerDrag(e, cancelled){
+  if(!ownerDrag) return;
+  if(e && e.pointerId !== undefined && e.pointerId !== ownerDrag.id) return;
+  var d = ownerDrag; ownerDrag = null;
+  var el = $('ownerPeer');
+  window.removeEventListener('pointermove', onOwnerPointerMove);
+  window.removeEventListener('pointerup', onOwnerPointerUp);
+  window.removeEventListener('pointercancel', onOwnerPointerCancel);
+  try { if(el.hasPointerCapture && el.hasPointerCapture(d.id)) el.releasePointerCapture(d.id); } catch(err){}
+  el.classList.remove('dragging');
+  document.body.classList.remove('owner-dragging');
+  if(!d.moved){ if(!cancelled) openOwnerDetail(); return; }
+  ownerState.cursor = { x: Math.round(ownerState.cursor.x * 10) / 10, y: Math.round(ownerState.cursor.y * 10) / 10 };
+  var z = ownerZoneAt(ownerState.cursor.x, ownerState.cursor.y);
+  ownerState.zone = z; ownerState.updatedAt = nowIso();
+  saveOwner(); renderOwnerPeer();
+  if(ui.ownerOpen) renderOwnerDetail();
+  if(cancelled) return;
+  toast(zoneById(z).name + ownerZoneMoveSuffix(z) + ' 이동했어!', 1800);
+  pushOwnerCursor();
+}
+function onOwnerPointerUp(e){ endOwnerDrag(e, false); }
+function onOwnerPointerCancel(e){ endOwnerDrag(e, true); }
 
 function renderDetail(){
   var box = $('detailCard');
@@ -2044,6 +2270,8 @@ function renderGuide(){
 function renderAll(){
   renderHeader();
   renderAgentsLayer();
+  renderOwnerPeer();
+  renderOwnerDetail();
   renderDetail();
   renderAgentCards();
   renderChecklist();
@@ -2060,6 +2288,7 @@ function renderAll(){
 function selectAgent(id){
   if(!agentById(id)) return;
   ui.selected = id; saveUi();
+  if(ui.ownerOpen){ ui.ownerOpen = false; renderOwnerDetail(); renderOwnerPeer(); }
   renderAgentsLayer(); renderDetail(); renderAgentCards();
 }
 function inSlot(cursor, zoneId){
@@ -2262,7 +2491,8 @@ function pushFailed(err){
   lastPushErr = now;
   toast('⚠️ 시트 저장 실패: ' + (err || '연결 오류') + ' — 로컬에는 저장됨', 3200);
 }
-async function pushAction(payload){
+async function pushAction(payload, opts){
+  opts = opts || {};
   if(!apiBase()) return { ok:true, local:true };
   var body = {};
   Object.keys(payload).forEach(function(k){ body[k] = payload[k]; });
@@ -2270,9 +2500,9 @@ async function pushAction(payload){
   try {
     var r = await fetch(apiBase(), { method:'POST', headers:{ 'Content-Type':'text/plain;charset=utf-8' }, body: JSON.stringify(body), redirect:'follow' });
     var j = null; try { j = await r.json(); } catch(e){}
-    if(!j || j.ok === false){ pushFailed(j && j.error); return j || { ok:false }; }
+    if(!j || j.ok === false){ if(!opts.quiet) pushFailed(j && j.error); return j || { ok:false }; }
     return j;
-  } catch(e){ pushFailed(String(e && e.message || e)); return { ok:false }; }
+  } catch(e){ if(!opts.quiet) pushFailed(String(e && e.message || e)); return { ok:false }; }
 }
 function mergeRemote(remote){
   return normalizeState({
@@ -2388,6 +2618,32 @@ function bindEvents(){
   layer.addEventListener('click', function(e){ var el = e.target.closest('.agent'); if(el) selectAgent(el.dataset.id); });
   layer.addEventListener('keydown', function(e){ if(e.key === 'Enter' || e.key === ' '){ var el = e.target.closest('.agent'); if(el){ e.preventDefault(); selectAgent(el.dataset.id); } } });
 
+  /* 화니(나) 사람 동료 — 포인터 드래그(마우스·터치) 이동 + 짧은 클릭 시 미니 카드 */
+  var op = $('ownerPeer');
+  if(op){
+    op.addEventListener('pointerdown', onOwnerPointerDown);
+    op.addEventListener('lostpointercapture', function(e){ if(ownerDrag && e.pointerId === ownerDrag.id) endOwnerDrag(e, false); });
+    op.addEventListener('keydown', function(e){ if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); openOwnerDetail(); } });
+    op.addEventListener('dragstart', function(e){ e.preventDefault(); });
+  }
+  window.addEventListener('blur', function(){ if(ownerDrag) endOwnerDrag(null, true); });
+  var od = $('ownerDetail');
+  if(od){
+    od.addEventListener('click', function(e){
+      if(e.target.closest('#odClose')){ closeOwnerDetail(); return; }
+      var sb = e.target.closest('[data-od-status]'); if(sb){ setOwnerStatus(sb.dataset.odStatus); return; }
+    });
+    od.addEventListener('input', function(e){ if(e.target && e.target.id === 'odSpeech') setOwnerSpeech(e.target.value, true); });
+    od.addEventListener('submit', function(e){
+      if(e.target && e.target.id === 'odSpeechForm'){
+        e.preventDefault();
+        var inp = $('odSpeech'), v = inp ? inp.value.trim() : '';
+        if(!v){ toast('💬 한 줄 말풍선에 글씨를 적어 줘'); if(inp) inp.focus(); return; }
+        setOwnerSpeech(v, false);
+      }
+    });
+  }
+
   $('detailCard').addEventListener('click', function(e){
     var sb = e.target.closest('.sbtn');
     if(sb){ setAgentStatus(ui.selected, sb.dataset.status); return; }
@@ -2485,6 +2741,7 @@ async function init(){
   loadSettings(); loadUi();
   if(!settings.webAppUrl) ui.live = false;
   await loadState();
+  loadOwner();
   if(!agentById(ui.selected) && state.agents[0]) ui.selected = state.agents[0].id;
   bindEvents();
   renderAll();
@@ -2496,7 +2753,7 @@ async function init(){
   }, 30000);
 }
 
-window.__AIL__ = { normalizeUrl: normalizeUrl, normalizeName: normalizeName, checkDup: checkDup, noteKeywords: noteKeywords, summarizeUserNotes: summarizeUserNotes, safeUrl: safeUrl, fmtBytes: fmtBytes, uploadItems: uploadItems, screenshotName: screenshotName, clipboardImageFiles: clipboardImageFiles, isOwnerAuthor: isOwnerAuthor, abChip: abChip, OWNER: OWNER, getServerInfo: function(){ return serverInfo; }, getUploadUi: function(){ return uploadUi; }, getState: function(){ return state; } };
+window.__AIL__ = { normalizeUrl: normalizeUrl, normalizeName: normalizeName, checkDup: checkDup, noteKeywords: noteKeywords, summarizeUserNotes: summarizeUserNotes, safeUrl: safeUrl, fmtBytes: fmtBytes, uploadItems: uploadItems, screenshotName: screenshotName, clipboardImageFiles: clipboardImageFiles, isOwnerAuthor: isOwnerAuthor, abChip: abChip, OWNER: OWNER, ownerZoneAt: ownerZoneAt, getOwner: function(){ return ownerState; }, getServerInfo: function(){ return serverInfo; }, getUploadUi: function(){ return uploadUi; }, getState: function(){ return state; } };
 
 if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
 else init();
