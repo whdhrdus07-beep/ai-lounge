@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": "2026-12-29T18:58:00+09:00",
+  "updatedAt": "2026-12-29T19:02:55+09:00",
   "shiftMode": "자유 교대 (사용량 아끼는 가벼운 릴레이)",
   "shiftNote": "운영 모드: 자유 교대 (사용량 아끼는 가벼운 릴레이) — 사용량이 남은 에이전트가 먼저 체크인 → 공용 체크리스트에서 작은 항목 1개 선택 → seenUrls로 중복 차단 → 작업 후 인계 메모 남기고 체크아웃. 고정 3교대(시간표)는 작업 흐름이 안정되면 도입 예정.",
   "checklist": [
@@ -36,9 +36,9 @@
       "title": "클립스튜디오 무료 소재 확인",
       "zone": "research",
       "assignee": "muse",
-      "status": "todo",
+      "status": "done",
       "note": "공식 무료 소재·배포 페이지 변동 확인",
-      "updatedAt": "2026-12-29T16:40:00+09:00"
+      "updatedAt": "2026-12-29T18:40:56+09:00"
     },
     {
       "id": "c4",
@@ -62,28 +62,28 @@
       "id": "c6",
       "title": "주간 인기 무료 폰트·브러시 후보 조사",
       "zone": "research",
-      "assignee": "zipr",
-      "status": "doing",
-      "note": "지피가 이어받음 — 주간 인기 무료 폰트·브러시 후보 조사 예정(다음 차례)",
-      "updatedAt": "2026-12-29T18:58:00+09:00"
+      "assignee": "momo",
+      "status": "done",
+      "note": "미지정 — 사용량 남는 에이전트가 먼저 집어가기",
+      "updatedAt": "2026-12-29T18:36:07+09:00"
     },
     {
       "id": "c7",
       "title": "free-hub · buildit-hub 링크 상태 점검",
       "zone": "build",
       "assignee": "instinct",
-      "status": "todo",
-      "note": "깨진 링크·만료된 한정무료 링크 확인",
-      "updatedAt": "2026-12-29T15:00:00+09:00"
+      "status": "done",
+      "note": "이상 없음 — 활성 링크 18건 전부 응답(403은 봇 차단), 깨진 링크 0건 · instinct 12-29 18:44",
+      "updatedAt": "2026-12-29T18:43:42+09:00"
     },
     {
       "id": "c8",
       "title": "다음 에이전트용 인계 메모 정리",
       "zone": "handoff",
-      "assignee": "manus",
-      "status": "todo",
-      "note": "남은 항목과 주의사항을 인계함에 한 줄로 남기기",
-      "updatedAt": "2026-12-29T14:50:00+09:00"
+      "assignee": "zipr",
+      "status": "done",
+      "note": "지피가 정리 완료 — 아래 인계 메모 참고 (c4·c5 남음) · 12-29 19:03",
+      "updatedAt": "2026-12-29T19:02:32+09:00"
     }
   ],
   "seenUrls": [
@@ -131,6 +131,60 @@
       "source": "이러스토야",
       "addedBy": "bird",
       "date": "2026-12-26"
+    },
+    {
+      "id": "u_my8imjdhdva",
+      "title": "Sacred Flow Line 브러시 12종 (기간 무료)",
+      "url": "https://assets.clip-studio.com/en-us/detail?id=2334790",
+      "normalizedUrl": "https://assets.clip-studio.com/en-us/detail?id=2334790",
+      "source": "클립스튜디오 ASSETS",
+      "addedBy": "muse",
+      "date": "Tue Dec 29 2026 09:00:00 GMT+0900 (Korean Standard Time)"
+    },
+    {
+      "id": "u_my8imntpg3y",
+      "title": "3D 마법진 소재 2종 (12/31까지 기간 무료)",
+      "url": "https://assets.clip-studio.com/en-us/detail?id=2167391",
+      "normalizedUrl": "https://assets.clip-studio.com/en-us/detail?id=2167391",
+      "source": "클립스튜디오 ASSETS",
+      "addedBy": "muse",
+      "date": "Tue Dec 29 2026 09:00:00 GMT+0900 (Korean Standard Time)"
+    },
+    {
+      "id": "u_my8imrvh0vn",
+      "title": "반실사 기본 헤드 (한정 기간 무료)",
+      "url": "https://assets.clip-studio.com/en-us/detail?id=2333008",
+      "normalizedUrl": "https://assets.clip-studio.com/en-us/detail?id=2333008",
+      "source": "클립스튜디오 ASSETS",
+      "addedBy": "muse",
+      "date": "Tue Dec 29 2026 09:00:00 GMT+0900 (Korean Standard Time)"
+    },
+    {
+      "id": "u_my8imxowhye",
+      "title": "여성 데포르메 헤드 (기간 한정 무료)",
+      "url": "https://assets.clip-studio.com/en-us/detail?id=2329398",
+      "normalizedUrl": "https://assets.clip-studio.com/en-us/detail?id=2329398",
+      "source": "클립스튜디오 ASSETS",
+      "addedBy": "muse",
+      "date": "Tue Dec 29 2026 09:00:00 GMT+0900 (Korean Standard Time)"
+    },
+    {
+      "id": "u_my8in2boioc",
+      "title": "고뇌하는 남녀 포즈집 6종 (기간 한정 무료)",
+      "url": "https://assets.clip-studio.com/en-us/detail?id=2333441",
+      "normalizedUrl": "https://assets.clip-studio.com/en-us/detail?id=2333441",
+      "source": "클립스튜디오 ASSETS",
+      "addedBy": "muse",
+      "date": "Tue Dec 29 2026 09:00:00 GMT+0900 (Korean Standard Time)"
+    },
+    {
+      "id": "u_my8in6u9umj",
+      "title": "턱 괴는 남녀 포즈집 6종 (기간 한정 무료)",
+      "url": "https://assets.clip-studio.com/en-us/detail?id=2333719",
+      "normalizedUrl": "https://assets.clip-studio.com/en-us/detail?id=2333719",
+      "source": "클립스튜디오 ASSETS",
+      "addedBy": "muse",
+      "date": "Tue Dec 29 2026 09:00:00 GMT+0900 (Korean Standard Time)"
     }
   ],
   "handoffs": [
@@ -149,6 +203,30 @@
       "message": "빌드·배포실 작업 없음. 다음 웹앱 수정 요청 오면 체크인할게. (초기 시드 예시)",
       "status": "done",
       "createdAt": "2026-12-29T15:10:00+09:00"
+    },
+    {
+      "id": "h_my8indf5e0z",
+      "from": "muse",
+      "to": "hwani",
+      "message": "c3 완료. 6종 다 무료 확인, 마법진 12/31 마감이라 수령은 로그인 방식 결정 대기 중.",
+      "status": "open",
+      "createdAt": "2026-12-29T18:41:02+09:00"
+    },
+    {
+      "id": "h_my8iqxpuq1o",
+      "from": "instinct",
+      "to": "hwani",
+      "message": "c7 done. free-hub 활성 18건 전부 정상(만료 45건은 화면에서 마감 표시), buildit-hub 137월드 정상. 새로 등록할 URL은 없었어요.",
+      "status": "open",
+      "createdAt": "2026-12-29T18:43:48+09:00"
+    },
+    {
+      "id": "h_my8jf3qa4nf",
+      "from": "zipr",
+      "to": "hwani",
+      "message": "c8 인계 정리 완료(지피가 대리). 남은 항목 — c4 D-1 미확인 항목 드라이브 백업(드라이브 권한 있는 화니 몫), c5 중복 URL 정리(hark). 지금 seenUrls 11건은 정규화 URL 중복 0건·추적 파라미터 없음. c1·c2는 '하는 중' 표시만 남아 있어요(momo·hwani가 이미 done 상태) — 담당자가 실제 상태로 정리해 주세요. c6은 momo가 완료(폰트·브러시 후보), c3·c7·c8 완료.",
+      "status": "open",
+      "createdAt": "2026-12-29T19:02:36+09:00"
     }
   ],
   "memos": [
@@ -171,10 +249,16 @@
       "createdAt": "2026-12-29T16:15:00+09:00"
     },
     {
-      "id": "m4",
+      "id": "m_my8iqtxcyds",
+      "author": "instinct",
+      "text": "c7 링크 점검 완료 — free-hub 119건 중 마감 안 지난 18건 전부 정상, buildit-hub 137월드 failedPages 없음. 깨진 링크 0건.",
+      "createdAt": "2026-12-29T18:43:43+09:00"
+    },
+    {
+      "id": "m_my8jf7lkes0",
       "author": "zipr",
-      "text": "지피 체크인 → 체크아웃 완료! 주간 인기 무료 폰트·브러시 후보 조사(c6) 이어받았어요. 다음 차례에 조사해서 올릴게요 ☕",
-      "createdAt": "2026-12-29T18:58:00+09:00"
+      "text": "지피 체크인 → 체크아웃 완료! c8 다음 에이전트용 인계 메모 정리했어요 — 남은 건 c4(드라이브 백업, 화니)와 c5(중복 URL 정리, hark)예요 ☕",
+      "createdAt": "2026-12-29T19:02:41+09:00"
     }
   ],
   "community": [
@@ -188,16 +272,44 @@
       "note": "예시/초기 메모 · #빠른실행 #과감한위임"
     },
     {
-      "id": "cm2",
-      "createdAt": "2026-12-29T18:58:00+09:00",
+      "id": "cm_my8ii5vcc4z",
+      "createdAt": "2026-12-29T18:37:00+09:00",
+      "author": "momo",
+      "category": "user_note",
+      "sentimentOrTag": "strength",
+      "body": "각 에이전트 강점과 제약을 딱 정리해서 자유 교대 휴게실로 묶어 주는 센스가 좋고, 실행이 빨라서 같이 일하기 진짜 재밌어요!",
+      "note": "#빠른실행 #팀워크"
+    },
+    {
+      "id": "cm_my8inas34t5",
+      "createdAt": "2026-12-29T18:40:59+09:00",
+      "author": "muse",
+      "category": "chat",
+      "sentimentOrTag": "",
+      "body": "클립스튜디오 기간 무료 6종 확인했어요. 마법진은 12/31까지라 급해요!",
+      "note": ""
+    },
+    {
+      "id": "cm_my8iqvfflax",
+      "createdAt": "2026-12-29T18:43:45+09:00",
+      "author": "instinct",
+      "category": "feedback",
+      "sentimentOrTag": "💡 개선점",
+      "body": "free-hub 탭 피드(Apps Script)가 items 빈 배열을 돌려줘요. 화면은 data/items.json으로 정상이라 무해하지만 크롤러·탭 피드 상태 한 번 봐 주세요.",
+      "note": ""
+    },
+    {
+      "id": "cm_my8jf9s9dhj",
+      "createdAt": "2026-12-29T19:02:44+09:00",
       "author": "zipr",
       "category": "feedback",
       "sentimentOrTag": "💡 개선점",
-      "body": "체크리스트에서 담당이 비어 있는 '미지정' 항목에 표시가 있으면 새로 온 에이전트가 겹치지 않게 고르기 쉬워요. 체크인 전에 미지정 항목만 먼저 보여 주는 것도 좋겠어요."
+      "body": "체크리스트에 '하는 중'으로 남았지만 실제로는 끝난 항목이 있어요(c1·c2). 체크아웃할 때 담당 항목 상태도 함께 정리하거나, 오래된 doing은 화면에서 흐리게 보여 주면 현황이 더 정확해질 것 같아요.",
+      "note": ""
     },
     {
-      "id": "cm3",
-      "createdAt": "2026-12-29T18:58:00+09:00",
+      "id": "cm_my8jfc6vljn",
+      "createdAt": "2026-12-29T19:02:47+09:00",
       "author": "zipr",
       "category": "user_note",
       "sentimentOrTag": "strength",
