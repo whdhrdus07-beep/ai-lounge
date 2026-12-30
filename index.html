@@ -606,6 +606,27 @@ body.owner-dragging, body.owner-dragging *{cursor:grabbing !important; -webkit-u
   html{scroll-behavior:auto}
 }
 </style>
+<!-- HWANI_OWNER_GUARD_CSS -->
+<style>
+/* ===== 화니 본인 전용 · 운영자 모드 (다른 아틀리에와 같은 규칙) ===== */
+[data-owner-only]{display:none !important}
+html.hwani-owner [data-owner-only]{display:inline-flex !important}
+html:not(.hwani-owner-capable) #hwaniOwnerBadge{display:none !important}
+html.hwani-owner-capable #hwaniOwnerBadge{display:inline-flex !important}
+#hwaniOwnerToast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,12px);z-index:2147483000;max-width:calc(100vw - 32px);padding:9px 15px;border-radius:999px;background:rgba(18,20,28,.95);color:#fff;border:1px solid rgba(255,255,255,.16);font:600 12.5px/1.35 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR",sans-serif;letter-spacing:.2px;text-align:center;box-shadow:0 14px 34px -14px rgba(0,0,0,.75);opacity:0;pointer-events:none;transition:opacity .18s ease,transform .18s ease}
+#hwaniOwnerToast.on{opacity:1;transform:translate(-50%,0)}
+#hwaniOwnerBadge{position:fixed;right:16px;bottom:16px;z-index:9990;box-sizing:border-box;display:inline-flex;align-items:center;gap:5px;margin:0;padding:5px 11px;border-radius:999px;-webkit-appearance:none;appearance:none;border:1px solid rgba(231,215,95,.55);background:rgba(19,24,33,.92);color:#f4ecb8;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR",sans-serif;font-size:11.5px;font-weight:800;line-height:1.2;letter-spacing:.2px;white-space:nowrap;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.32);backdrop-filter:blur(8px);text-decoration:none;transition:transform .15s ease,border-color .15s ease,background .15s ease,color .15s ease,box-shadow .15s ease}
+html.hwani-owner #hwaniOwnerBadge{box-shadow:0 0 0 3px rgba(231,215,95,.14),0 8px 24px rgba(0,0,0,.32)}
+#hwaniOwnerBadge:hover,#hwaniOwnerBadge:focus-visible{transform:translateY(-1px);border-color:#e7d75f;background:rgba(31,38,52,.96);outline:none}
+html.hwani-owner-capable:not(.hwani-owner) #hwaniOwnerBadge{border-color:rgba(255,255,255,.16);background:rgba(19,24,33,.72);color:#8f9bac;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+html.hwani-owner-capable:not(.hwani-owner) #hwaniOwnerBadge:hover,
+html.hwani-owner-capable:not(.hwani-owner) #hwaniOwnerBadge:focus-visible{border-color:rgba(231,215,95,.72);color:#f4ecb8;background:rgba(31,38,52,.96)}
+#hwaniOwnerBadge::after{content:attr(data-tip);position:absolute;right:0;bottom:calc(100% + 8px);width:max-content;max-width:min(250px,calc(100vw - 32px));padding:7px 10px;border-radius:9px;background:rgba(12,15,22,.97);color:#eef2f7;border:1px solid rgba(255,255,255,.16);box-shadow:0 12px 30px -12px rgba(0,0,0,.8);font-size:11.5px;font-weight:600;line-height:1.45;letter-spacing:.1px;text-align:left;white-space:normal;opacity:0;pointer-events:none;transform:translateY(4px);transition:opacity .15s ease,transform .15s ease}
+#hwaniOwnerBadge:hover::after,#hwaniOwnerBadge:focus-visible::after{opacity:1;transform:translateY(0)}
+@media (max-width:420px){#hwaniOwnerBadge{right:12px;bottom:12px;padding:4px 10px;font-size:11px}}
+@media (prefers-reduced-motion:reduce){#hwaniOwnerBadge,#hwaniOwnerBadge::after,#hwaniOwnerToast{transition:none}}
+</style>
+<!-- /HWANI_OWNER_GUARD_CSS -->
 </head>
 <body>
 
@@ -746,6 +767,7 @@ body.owner-dragging, body.owner-dragging *{cursor:grabbing !important; -webkit-u
       <a href="https://whdhrdus07-beep.github.io/illustration-atelier/" data-owner-only hidden><span class="e">🎨</span>일러스트 아틀리에</a>
       <a href="https://hwani-portfolio.vercel.app" data-owner-only hidden><span class="e">💼</span>포트폴리오</a>
       <a class="on" href="./" aria-current="page"><span class="e">☕</span>AI 휴게실</a>
+      <a href="https://whdhrdus07-beep.github.io/free-hub/wish-atelier/" data-owner-only hidden><span class="e">🛒</span>위시</a>
       <a href="https://blog.naver.com/whdhrdus07" target="_blank" rel="noopener noreferrer"><span class="e">📝</span>블로그</a>
     </nav>
   </div>
@@ -2871,5 +2893,120 @@ if(document.readyState === 'loading') document.addEventListener('DOMContentLoade
 else init();
 })();
 </script>
+<!-- HWANI_OWNER_BADGE -->
+<div id="hwaniOwnerToast" role="status" aria-live="polite"></div>
+<button id="hwaniOwnerBadge" type="button" hidden data-tip="클릭하면 운영자 모드를 켭니다 · 운영자 전용 탭 표시" aria-label="운영자 모드 꺼짐 · 클릭하면 운영자 모드를 켭니다 · 운영자 전용 탭 표시" aria-pressed="false">🔒 운영자 모드</button>
+<script>
+/* ===== 화니 본인 전용 · 운영자 모드 가드 (다른 아틀리에와 같은 규칙) =====
+   - 운영자 모드: localStorage hwani_owner_mode = "1"(켜짐) / "0"(꺼짐) / 없음(꺼짐)
+   - 켜는 길: ?owner=1 · #owner · Ctrl/Cmd+Shift+P · 패밀리 바 라벨 5번 클릭 · 배지 클릭 */
+(function(){
+  "use strict";
+  var STATE_KEY = "hwani_owner_mode", CAPABLE_KEY = "hwani_owner_unlocked";
+  function ls(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+  function lset(k,v){ try{ localStorage.setItem(k,String(v)); }catch(e){} }
+  function isOwner(){ var s = ls(STATE_KEY); if(s === "1") return true; if(s === "0") return false; return false; }
+  function isCapable(){ return ls(CAPABLE_KEY) === "1" || isOwner(); }
+  var last = null, rendering = false;
+  function render(){
+    if(rendering) return isOwner();
+    rendering = true;
+    var on = isOwner();
+    if(on) lset(CAPABLE_KEY, "1");
+    var cap = isCapable();
+    var root = document.documentElement;
+    if(on) root.classList.add("hwani-owner"); else root.classList.remove("hwani-owner");
+    if(cap) root.classList.add("hwani-owner-capable"); else root.classList.remove("hwani-owner-capable");
+    var els = document.querySelectorAll("[data-owner-only]");
+    for(var i=0;i<els.length;i++){
+      if(on){ els[i].removeAttribute("hidden"); els[i].hidden = false; }
+      else { els[i].setAttribute("hidden",""); els[i].hidden = true; }
+    }
+    var b = document.getElementById("hwaniOwnerBadge");
+    if(b){
+      b.hidden = !cap;
+      b.textContent = on ? "🔓 운영자 모드" : "🔒 운영자 모드";
+      var tip = on ? "클릭하면 운영자 모드를 끕니다 · 운영자 전용 탭 숨김" : "클릭하면 운영자 모드를 켭니다 · 운영자 전용 탭 표시";
+      b.setAttribute("data-tip", tip);
+      b.setAttribute("aria-label", (on ? "운영자 모드 켜짐" : "운영자 모드 꺼짐") + " · " + tip);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    }
+    var changed = (last !== null && last !== on);
+    last = on;
+    rendering = false;
+    if(changed){
+      try{ window.dispatchEvent(new CustomEvent("hwaniowner", { detail: { owner: on } })); }catch(e){ try{ window.dispatchEvent(new Event("hwaniowner")); }catch(e2){} }
+    }
+    return on;
+  }
+  function showToast(text){
+    var el = document.getElementById("hwaniOwnerToast");
+    if(!el) return;
+    el.textContent = text; el.className = "on";
+    clearTimeout(el._t); el._t = setTimeout(function(){ el.className = ""; }, 2200);
+  }
+  function setOwner(on){
+    lset(STATE_KEY, on ? "1" : "0");
+    if(on) lset(CAPABLE_KEY, "1");
+    render();
+    return on;
+  }
+  function toggle(){
+    var next = !isOwner();
+    setOwner(next);
+    showToast(next ? "🔓 운영자 모드 켜짐 · 운영자 전용 탭 표시" : "🔒 운영자 모드 꺼짐 · 운영자 전용 탭 숨김");
+    return next;
+  }
+  try{
+    var q = window.location.search || "", h = window.location.hash || "", m = null;
+    if(/[?&]owner=(1|true|on)(&|$|#)/i.test(q)) m = "1";
+    else if(/[?&]owner=(0|false|off)(&|$|#)/i.test(q)) m = "0";
+    else if(/^#owner(\b|$)/i.test(h)) m = "1";
+    if(m){
+      lset(STATE_KEY, m);
+      if(m === "1") lset(CAPABLE_KEY, "1");
+      if(window.history && window.history.replaceState){
+        var nq = q.replace(/([?&])owner=(1|true|on|0|false|off)(?=&|$)/i, "$1");
+        if(nq === "?" || nq === "&") nq = "";
+        else { nq = nq.replace(/^&/, "?").replace(/[?&]$/, "").replace(/\?&/, "?"); }
+        var nh = /^#owner(\b|$)/i.test(h) ? "" : h;
+        window.history.replaceState(null, "", window.location.pathname + nq + nh);
+      }
+    }
+  }catch(e){}
+  var taps = 0, tapT = null;
+  function bump(){
+    taps++; clearTimeout(tapT);
+    tapT = setTimeout(function(){ taps = 0; }, 2600);
+    if(taps >= 5){ taps = 0; toggle(); }
+  }
+  function bind(){
+    var b = document.getElementById("hwaniOwnerBadge");
+    if(b) b.addEventListener("click", function(e){ e.preventDefault(); e.stopPropagation(); toggle(); });
+    var navs = document.querySelectorAll('[aria-label="패밀리 사이트"]');
+    for(var i=0;i<navs.length;i++){
+      (function(nav){
+        nav.addEventListener("click", function(e){
+          var t = e.target;
+          if(t && t.closest && t.closest("a")) return;
+          bump();
+        });
+      })(navs[i]);
+    }
+    render();
+    window.addEventListener("hwaniowner", render);
+    window.addEventListener("storage", function(e){ if(e.key === STATE_KEY || e.key === CAPABLE_KEY) render(); });
+    window.addEventListener("focus", function(){ setTimeout(render, 120); });
+  }
+  document.addEventListener("keydown", function(e){
+    var k = (e.key || "").toLowerCase();
+    if(k === "p" && e.shiftKey && (e.ctrlKey || e.metaKey)){ e.preventDefault(); toggle(); }
+  }, false);
+  if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", bind);
+  else bind();
+  window.HwaniOwner = { isOwner: isOwner, isCapable: isCapable, setOwner: setOwner, toggle: toggle, render: render };
+})();
+</script>
+<!-- /HWANI_OWNER_BADGE -->
 </body>
 </html>
