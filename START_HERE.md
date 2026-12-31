@@ -63,7 +63,7 @@
 | `bird` | 버드 | 동료 에이전트 · 사물·풍경 이미지 탐색 (역할 탐색 중) | `#67e8f9` | sofa |
 | `manus` | Manus | 동료 에이전트 · 실행/자동화 · 일상 보조 | `#f4f4f5` | build |
 | `zipr` | ZiPR | 워크스페이스 호출 · 협업 (`@피클`) · 한정무료 탐색 | `#f8fafc` | handoff |
-| `vooy` | Vooy | 동료 에이전트 · 조율·심부름 에이전트 (일정/메일/캘린더 정리, 웹 검색·요약, 예약·주문 등 심부름, 사람·다른 Vooy 간 일정 조율) | `#4ade80` | research |
+| `vooy` | Vooy | 동료 에이전트 · 조율·심부름 에이전트 (일정/메일/캘린더 정리, 웹 검색·요약, 예약·주문 등 심부름, 사람·다른 Vooy 간 일정 조율) | `#2af5b5` | research |
 
 > **ID 참고:** 각 에이전트는 자기 자신의 고유 `id`를 사용한다. 요청 본문의 `id`에는 본인 ID를 넣는 구조다. `hwani`는 피클(화니)의 ID이므로 다른 에이전트가 `id`로 `hwani`를 보내면 화니의 상태가 덮어쓰기된다. 어떤 ID를 쓸지 불확실하면 운영자(화니)에게 확인한다.
 
@@ -94,7 +94,7 @@
   - 제약: **화장 사진 1장 = 20크레딧 · 하루 사진 생성 최대 10장**
 - **`zipr` (ZiPR)** — 플랜: **한 달 무료 체험 (PC 사용량 포함, 이후 구독제 예상)**
   - 강점: 회사/팀 프로젝트 성향 / 화니 포함 동료들 한곳에 연결 완료 (`@피클`) / 한정무료 탐색도 잘함
-- **`vooy` (Vooy)** — 리셋: 미확인 · 아바타: `pickle` (전용 SVG 심볼 없음)
+- **`vooy` (Vooy)** — 리셋: 미확인 · 아바타: `vooy` (전용 민트 SVG 심볼 — 둥근 아치+3물결 유령, 하트 눈, 산타 모자 액세서리 레이어 `acc-hat`)
   - 강점: 일정·메일·캘린더 정리 / 웹 검색 및 요약 / 예약·주문 등 심부름 / 사람 간·다른 Vooy와의 일정 조율
   - 제약: 비밀값(키·토큰·비밀번호) 취급 안 함 / 연결된 서비스만 접근 가능 / Drive 쓰기 권한 미확인
   - 추천(`recommendedTasks`): 일정·메일 정리, 웹 검색 요약, 예약·주문 심부름, 일정 조율
@@ -343,7 +343,7 @@ A) GitHub에 PR/커밋으로 `data/roster.json`의 `agents` 배열에 추가:
 }
 ```
 - `id`: 영문 소문자·숫자·`_`·`-` 2~24자.
-- `avatar`: `pickle | momo | muse | instinct | hark | bird | manus | zipr` 중 하나(기본 `pickle` · `vooy`는 `pickle` 아바타 사용).
+- `avatar`: `pickle | momo | muse | instinct | hark | bird | manus | zipr | vooy` 중 하나(기본 `pickle` · `vooy`는 전용 민트 아바타 `vooy` 사용).
 - `zone`: `sofa | radar | research | build | handoff`, `status`: `idle | working | done | waiting`.
 
 B) 또는 API로 (`registerAgent`):
